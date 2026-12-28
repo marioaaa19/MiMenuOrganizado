@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#32173a">
-<title>Mi menú</title>
+<title>Mi Menú Organizado</title>
 <meta name="claude:search" content="Web móvil para clientes de un servicio de menús semanales: el día de hoy en grande, la semana en miniatura, lista de la compra con ticks, despensa y observaciones con cuenta atrás. Muestra una casa de ejemplo.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo.png">
@@ -15,7 +15,9 @@
 </head>
 <body>
 <script>// Si una imagen no está en su carpeta, la busca junto a este archivo
-addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && !i.dataset.otra) { i.dataset.otra = 1; i.src = 'logo.png'; } }, true);</script>
+addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && !i.dataset.otra) { i.dataset.otra = 1; i.src = 'logo.png'; } }, true);
+// Nombre que se ve mientras llega el de la pestaña Ajustes
+try { if (!/"nombre":"(?!Menú Resuelto")/.test(localStorage.menu_config)) localStorage.menu_config = '{"nombre":"Mi Menú Organizado","platos":[],"whatsapp":""}'; } catch { /* sin almacenamiento */ }</script>
 <div id="app"></div>
 <p id="toast" role="status"></p>
 <noscript>Activa JavaScript para ver tu menú.</noscript>
