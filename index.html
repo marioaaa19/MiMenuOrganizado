@@ -8,12 +8,14 @@
 <title>Mi menú</title>
 <meta name="claude:search" content="Web móvil para clientes de un servicio de menús semanales: el día de hoy en grande, la semana en miniatura, lista de la compra con ticks, despensa y observaciones con cuenta atrás. Muestra una casa de ejemplo.">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="img/logo.png">
-<link rel="apple-touch-icon" href="img/logo.png">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<script>// Si una imagen no está en su carpeta, la busca junto a este archivo
+addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && !i.dataset.otra) { i.dataset.otra = 1; i.src = 'logo.png'; } }, true);</script>
 <div id="app"></div>
 <p id="toast" role="status"></p>
 <noscript>Activa JavaScript para ver tu menú.</noscript>
