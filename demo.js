@@ -42,7 +42,7 @@ window.responderDemo = (() => {
   const platos = [...new Map(semana.flatMap(d => d.map((m, i) => [m.plato, {plato: m.plato, emoji: m.emoji, comida: comidas[i]}]))).values()].filter(p => p.plato !== 'Fuera de casa');
   const D = {
     nombre: 'Laura', cierre: {semana: iso(dia(7)), limite, abierto: true, reabre: dia(7).getTime()},
-    config: {version: 'demo', nombre: 'Menú Resuelto', whatsapp: '', comidas, cierreTexto: 'el jueves a las 20:00', platos},
+    config: {version: 'demo', nombre: 'Mi Menú Organizado', whatsapp: '', comidas, cierreTexto: 'el jueves a las 20:00', platos},
     semanas: [{
       lunes: iso(dia(0)), dias: semana.map(d => d.map((m, i) => ({comida: comidas[i], ...m}))),
       compra: Object.entries(lista).flatMap(([seccion, xs]) => xs.map(([producto, cantidad, emoji]) => ({id: producto, seccion, producto, cantidad, emoji, ok: ['Tomates', 'Zanahorias', 'Huevos'].includes(producto)})))
