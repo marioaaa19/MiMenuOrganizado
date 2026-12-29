@@ -38,7 +38,7 @@ async function pedir(cuerpo) {
     r = await (await fetch(API, {method: 'POST', body: JSON.stringify({t: S.t, ...cuerpo})})).json();
   } catch { throw new Error('No hay conexión. Prueba otra vez.'); }
   if (r.ok) return r;
-  if (r.sesion) salir();
+  if (r.sesion) salir(r.error);
   throw new Error(r.error);
 }
 async function conBoton(b, fn) { // evita dobles pulsaciones y enseña el fallo
@@ -53,6 +53,7 @@ const sumaDias = (iso, n) => fechaDe(iso, n).toISOString().slice(0, 10);
 const nutri = () => S.d.tipo === 'Nutricion';
 const hoyISO = () => new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit'}).format(ahora());
 const ahora = () => Date.now() + S.desfase;
+const diaDe = f => DIAS[(f.getUTCDay() + 6) % 7];
 const rango = lunes => { const a = fechaDe(lunes, 0), b = fechaDe(lunes, 6); return `${a.getUTCDate()}${a.getUTCMonth() !== b.getUTCMonth() ? ' de ' + MESES[a.getUTCMonth()] : ''} al ${b.getUTCDate()} de ${MESES[b.getUTCMonth()]}`; };
 
 // ---------- Estado ----------
@@ -70,28 +71,29 @@ function ponerConfig(c) { CONFIG = c; guardado.poner('config', c); document.titl
 function irAHoy() {
   S.hist = null;
   const hoy = hoyISO();
-  let i = S.d.semanas.findIndex(s => hoy >= s.lunes && hoy <= fechaDe(s.lunes, 6).toISOString().slice(0, 10));
+  // «lunes» es el primer día de cada menú, que puede ser cualquier día de la semana
+  const i = S.d.semanas.reduce((a, s, n) => s.lunes <= hoy ? n : a, -1);
   S.semana = Math.max(0, i);
-  S.dia = i < 0 ? 0 : DIAS.findIndex((_, n) => fechaDe(S.d.semanas[i].lunes, n).toISOString().slice(0, 10) === hoy);
+  S.dia = i < 0 ? 0 : Math.min(6, Math.round((fechaDe(hoy, 0) - fechaDe(S.d.semanas[i].lunes, 0)) / 864e5));
 }
-function salir() { S.t = null; S.d = null; S.ticks = {}; S.hist = null; S.borr = {}; S.persona = '1'; guardado.borrar(); entrada(); }
+function salir(motivo) { S.t = null; S.d = null; S.ticks = {}; S.hist = null; S.borr = {}; S.persona = '1'; guardado.borrar(); entrada(typeof motivo === 'string' ? motivo : ''); }
 
 // ---------- Entrada ----------
-function entrada() {
+function entrada(motivo) {
   app.className = 'entrada';
   app.innerHTML = `<img src="logo.png" alt="" class="logazo"><h1>${esc(CONFIG.nombre)}</h1>
-  <p>Tu semana ya está decidida.</p>
-  <form id="entrar"><label>Usuario<input name="usuario" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+  ${motivo ? `<p class="nota">${esc(motivo)}</p>` : '<p>Tu semana ya está decidida.</p>'}
+  <form id="entrar"><label>Usuario<input name="usuario" value="${esc(guardado.leer('usuario') || '')}" required autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
   <label>PIN<input name="pin" type="password" inputmode="numeric" required maxlength="6" autocomplete="current-password"></label>
   <button class="boton">Entrar</button></form>
   <button class="boton claro" id="nuevo">Soy nuevo: contar cómo es mi casa</button>
-  ${CONFIG.whatsapp ? `<p><a href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener">¿Has perdido tu PIN? Escríbeme</a></p>` : ''}`;
+  ${CONFIG.whatsapp ? `<p><a href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener">¿No puedes entrar? Escríbeme</a></p>` : ''}`;
   $('#entrar').onsubmit = e => {
     e.preventDefault();
     const f = e.target;
     conBoton(f.querySelector('button'), async () => {
       const r = await pedir({a: 'entrar', usuario: f.usuario.value, pin: f.pin.value});
-      S.t = r.t; guardado.poner('t', r.t); delete r.t;
+      S.t = r.t; guardado.poner('t', r.t); guardado.poner('usuario', f.usuario.value.trim()); navigator.storage?.persist?.(); delete r.t;
       recibir(r); irAHoy(); S.vista = 'menu'; pintar();
     });
   };
@@ -110,10 +112,10 @@ function pintar() {
 }
 function selectorSemana() {
   if (S.d.semanas.length < 2) return '';
-  return `<div class="semanas">${S.d.semanas.map((s, i) => `<button data-s="${i}" aria-pressed="${i === S.semana}">${i ? 'La que viene' : 'Esta semana'}</button>`).join('')}</div>`;
+  return `<div class="semanas">${S.d.semanas.map((s, i) => `<button data-s="${i}" aria-pressed="${i === S.semana}">${s.lunes > hoyISO() ? 'La que viene' : 'Esta semana'}</button>`).join('')}</div>`;
 }
 function activarSemanas() {
-  $$('.semanas button').forEach(b => b.onclick = () => {
+  $$('.semanas [data-s]').forEach(b => b.onclick = () => {
     const s = Number(b.dataset.s);
     irAHoy();
     if (s !== S.semana) { S.semana = s; S.dia = 0; }
@@ -139,8 +141,8 @@ function verMenu() {
   <h2 class="titulillo">Toda la semana <small>${rango(sem.lunes)}</small></h2>
   <div class="tira" tabindex="-1">${sem.dias.map((d, i) => {
     const f = fechaDe(sem.lunes, i), esHoy = f.toISOString().slice(0, 10) === hoy;
-    return `<button class="mini" data-d="${i}" aria-label="${DIAS[i]} ${f.getUTCDate()}${esHoy ? ', hoy' : ''}"><b>${esHoy ? 'Hoy' : DIAS[i].slice(0, 3)}</b><span class="num">${f.getUTCDate()}</span>${d.map(c => `<span class="linea"><i>${esc(c.emoji || '🍽️')}</i>${esc(c.plato)}</span>`).join('')}</button>`;
-  }).join('')}</div>${!S.hist && hay ? '<button class="boton claro" id="anteriores">Ver semanas anteriores</button>' : ''}`;
+    return `<button class="mini" data-d="${i}" aria-label="${diaDe(f)} ${f.getUTCDate()}${esHoy ? ', hoy' : ''}"><b>${esHoy ? 'Hoy' : diaDe(f).slice(0, 3)}</b><span class="num">${f.getUTCDate()}</span>${d.map(c => `<span class="linea"><i>${esc(c.emoji || '🍽️')}</i>${esc(c.plato)}</span>`).join('')}</button>`;
+  }).join('')}</div><div id="semacros">${tablaMacros(sem)}</div>${!S.hist && hay ? '<button class="boton claro" id="anteriores">Ver semanas anteriores</button>' : ''}`;
   abrir();
   if (S.hist) $('.volver').onclick = verHistorial;
   activarPersonas(verMenu);
@@ -160,6 +162,17 @@ function verHistorial() {
   }));
   scrollTo(0, 0);
 }
+// Si el menú no trae macros, se enseña al menos el objetivo de cada día
+function cabeceraMacros(sem, t, meta) {
+  if (t) return tarjetaMacros(t, meta);
+  return !S.hist && yo().kcal ? `<p class="meta">Tu objetivo de cada día</p>${tarjetaMacros(yo())}` : '';
+}
+function tablaMacros(sem) {
+  const f = nutri() ? (sem.totales || []).map((d, i) => ({f: fechaDe(sem.lunes, i), t: d.find(t => t.n === S.persona)})) : [], con = f.filter(x => x.t);
+  if (!con.length) return '';
+  const media = k => num(con.reduce((a, x) => a + x.t[k], 0) / con.length, 0), hoy = hoyISO();
+  return `<section class="grupo"><h2>Macros de la semana</h2><table><tr><th>Día</th><th>kcal</th><th>Prot.</th><th>Hidr.</th><th>Grasas</th></tr>${f.map(x => `<tr${x.f.toISOString().slice(0, 10) === hoy ? ' class="hoy"' : ''}><td>${diaDe(x.f)}</td>${['kcal', 'p', 'h', 'g'].map(k => `<td>${x.t ? num(x.t[k], 0) : '–'}</td>`).join('')}</tr>`).join('')}<tr class="media"><td>Media</td>${['kcal', 'p', 'h', 'g'].map(k => `<td>${media(k)}</td>`).join('')}</tr></table></section>`;
+}
 function tarjetaMacros(t, meta) {
   if (!t) return '';
   const una = (k, nombre) => `<p><b>${num(t[k], 0)} g</b>${nombre}${meta?.[k] ? `<span class="tope"><span style="width:${Math.min(100, 100 * t[k] / meta[k])}%"></span></span>` : ''}</p>`;
@@ -168,8 +181,8 @@ function tarjetaMacros(t, meta) {
 function verDia(mover) {
   const sem = semanaVista(), f = fechaDe(sem.lunes, S.dia), g = $('#grande');
   const esHoy = f.toISOString().slice(0, 10) === hoyISO();
-  g.innerHTML = `<h1>${esHoy ? '<em>Hoy</em> ' : ''}${DIAS[S.dia]} ${f.getUTCDate()}</h1>
-  ${nutri() ? tarjetaMacros((sem.totales?.[S.dia] || []).find(t => t.n === S.persona), S.hist || sem.dias[S.dia].some(c => /^(libre|fuera de casa)/i.test(c.plato)) ? null : yo()) : ''}
+  g.innerHTML = `<h1>${esHoy ? '<em>Hoy</em> ' : ''}${diaDe(f)} ${f.getUTCDate()}</h1>
+  ${nutri() ? cabeceraMacros(sem, (sem.totales?.[S.dia] || []).find(t => t.n === S.persona), S.hist || sem.dias[S.dia].some(c => /^(libre|fuera de casa)/i.test(c.plato)) ? null : yo()) : ''}
   ${sem.dias[S.dia].map(c => {
     const rac = (c.raciones || []).find(x => x.n === S.persona), mas = c.ingredientes || c.receta || rac?.cant;
     const lista = rac ? rac.cant.split(/[,;](?!\d)/) : c.ingredientes.split(nutri() ? /\.\s+/ : /,(?!\d)/);
@@ -232,7 +245,7 @@ function verApuntes() {
   const que = nutri() ? S.sub : S.vista, d = que === 'despensa', c = S.d.cierre, lista = S.d[que];
   const ideas = d ? ['🥚 Huevos', '🥔 Patatas', '🥕 Zanahorias', '🍚 Arroz', '🍗 Pollo', '🧀 Queso'] : ['El viernes ceno fuera', 'Vienen invitados el sábado', 'Esta semana, cenas rápidas'];
   $('#vista').innerHTML = `${nutri() ? `<div class="semanas sub"><button data-q="despensa" aria-pressed="${d}">Despensa</button><button data-q="observaciones" aria-pressed="${!d}">Observaciones</button></div>` : ''}<h1 class="tit">${d ? '¿Qué tienes por gastar?' : '¿Algo que deba saber?'}</h1>
-  <p class="sub">${d ? 'Lo meto en el menú' : 'Lo tengo en cuenta en el menú'} del ${rango(c.semana)}.</p>
+  <p class="sub">${d ? 'Lo meto en el menú' : 'Lo tengo en cuenta en el menú'} ${c.semana ? `que empieza el ${diaDe(fechaDe(c.semana, 0)).toLowerCase()} ${fechaDe(c.semana, 0).getUTCDate()}` : 'siguiente'}.</p>
   <div id="reloj" role="timer"></div>
   ${c.abierto ? `<form id="nuevo">${d
     ? '<label>Alimento<input name="texto" required maxlength="60" placeholder="Medio calabacín"></label><label>Cantidad (opcional)<input name="cantidad" maxlength="30" placeholder="1, 200 g, media bolsa"></label>'
@@ -257,11 +270,17 @@ function cambiarApuntes(b, cuerpo) {
 function reloj() {
   const r = app.querySelector('#reloj');
   if (!r || !S.d) return;
-  const c = S.d.cierre, falta = (c.abierto ? c.limite : c.reabre) - ahora();
+  const c = S.d.cierre;
+  if (!(c.abierto ? c.limite : c.reabre)) { // sin fecha: o aún no hay menú, o el nuevo está a punto de salir
+    r.className = c.abierto ? 'suelto' : 'cerrado';
+    r.innerHTML = `<p>${c.abierto ? 'Apúntalo antes de que prepare tu menú' : 'Cerrado: ya estoy preparando tu menú'}</p>`;
+    return;
+  }
+  const falta = (c.abierto ? c.limite : c.reabre) - ahora();
   if (falta <= 0) { if (c.abierto) { c.abierto = false; verApuntes(); } refrescar(); return; }
   const m = Math.floor(falta / 6e4), partes = [[Math.floor(m / 1440), 'días'], [Math.floor(m / 60) % 24, 'horas'], [m % 60, 'min'], [Math.floor(falta / 1000) % 60, 'seg']];
   r.className = c.abierto ? (falta < 864e5 ? 'prisa' : '') : 'cerrado';
-  r.innerHTML = `<p>${c.abierto ? `Tienes hasta ${esc(CONFIG.cierreTexto)}` : 'Cerrado: ya estoy preparando tu menú. Se abre otra vez en'}</p><div>${partes.map(p => `<span><b>${p[0]}</b>${p[1]}</span>`).join('')}</div>`;
+  r.innerHTML = `<p>${c.abierto ? `Tienes hasta ${esc(c.texto || CONFIG.cierreTexto)}` : 'Cerrado: ya estoy preparando tu menú. Se abre otra vez en'}</p><div>${partes.map(p => `<span><b>${p[0]}</b>${p[1]}</span>`).join('')}</div>`;
 }
 setInterval(reloj, 1000);
 
@@ -275,7 +294,7 @@ function verDiario() {
   const hoy = hoyISO();
   if (!S.fecha || S.fecha > hoy || S.fecha < sumaDias(hoy, -7)) S.fecha = hoy;
   const b = borrador(), seg = S.d.seguimiento, guardado = seg.diario.some(x => x.n === S.persona && x.fecha === S.fecha);
-  const sem = S.d.semanas.find(s => S.fecha >= s.lunes && S.fecha <= sumaDias(s.lunes, 6)), dia = sem ? sem.dias[(fechaDe(S.fecha, 0).getUTCDay() + 6) % 7] : [];
+  const sem = S.d.semanas.filter(s => S.fecha >= s.lunes && S.fecha <= sumaDias(s.lunes, 6)).pop(), dia = sem ? sem.dias[Math.round((fechaDe(S.fecha, 0) - fechaDe(sem.lunes, 0)) / 864e5)] : [];
   const entrenos = seg.entrenos.filter(x => x.n === S.persona && x.fecha === S.fecha), acts = CONFIG.actividades || [];
   const paso = (k, titulo, emoji, uni) => `<div class="paso"><span>${emoji} ${titulo}</span><button type="button" data-k="${k}" data-d="-1" aria-label="Menos ${titulo.toLowerCase()}">−</button><b>${b[k] === '' ? '–' : num(b[k], 2)}<small> ${uni}</small></b><button type="button" data-k="${k}" data-d="1" aria-label="Más ${titulo.toLowerCase()}">+</button></div>`;
   const nota10 = (k, titulo, emoji) => `<label class="desliza">${emoji} ${titulo} <output>${b[k] || '–'}</output><input type="range" name="${k}" min="1" max="10" value="${b[k] || 5}" class="${b[k] ? '' : 'vacia'}"></label>`;
@@ -372,7 +391,7 @@ function miCasa() {
   <button class="boton claro" id="salir">Cerrar sesión</button>`;
   if (DEMO) $('#otra').onclick = () => { S.d = null; recibir(window.responderDemo({a: 'cambiar'})); S.vista = 'menu'; irAHoy(); pintar(); scrollTo(0, 0); };
   $('#editar').onclick = () => asistente(c);
-  $('#salir').onclick = salir;
+  $('#salir').onclick = () => { guardado.poner('usuario', ''); salir(); };
   scrollTo(0, 0);
 }
 
