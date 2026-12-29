@@ -227,6 +227,52 @@ th:first-child,td:first-child{text-align:left}
 .planes i{display:block;font-size:2rem}
 .planes b{display:block;font-size:1.15rem;margin:4px 0}
 
+/* Entrenos, recordatorios y avisos */
+nav:has(:nth-child(5)) button{font-size:.72rem;padding-inline:1px}
+nav:has(:nth-child(6)) button{flex:1 1 0;font-size:.68rem;letter-spacing:-.01em}
+.dentro header #campana{width:44px;padding:0;font-size:1.2rem}
+@media (max-width:375px){.dentro header{gap:7px}.dentro header p{font-size:1.05rem}.dentro header #micasa{padding:0 10px;font-size:.9rem}}
+.personas{overflow-x:auto}
+.personas button{flex:1 0 auto;padding:0 12px}
+.pide{display:flex;align-items:center;gap:12px;width:100%;margin-top:18px;padding:14px 16px;border:0;border-radius:22px;background:var(--limon);text-align:left;line-height:1.25}
+.pide i{font-size:2.2rem;line-height:1}
+.pide span{flex:1}
+.pide b{display:block;font-size:1.15rem}
+.pide em{font-style:normal;font-size:2rem;line-height:1}
+.grupo.plega{padding:4px 16px}
+.plega summary{justify-content:space-between;min-height:52px}
+.plega summary small{margin-left:auto;font-weight:800;white-space:nowrap}
+.plega summary::after{content:"";flex:none;width:10px;height:10px;margin:-4px 4px 0 0;border:solid var(--tinta);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .2s}
+.plega[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.plega>label:last-child,.plega>.chips:last-child{margin-bottom:12px}
+.accesos .boton{margin-top:12px;padding:14px 8px}
+.semana{background:var(--tinta);color:#fff;border-radius:28px;padding:16px 18px}
+.semana p{margin:0}
+.semana>p:first-child{font-weight:800}
+.semana .cifra b{color:var(--limon)}
+.barra{height:22px;border-radius:99px;background:#ffffff2b;overflow:hidden;margin:8px 0 14px}
+.barra span{display:block;height:100%;border-radius:99px;background:var(--limon);transition:width .4s}
+.semana .dato{display:flex;gap:10px;align-items:center;font-size:1.15rem;line-height:1.3;font-weight:800}
+.dato i{font-size:1.9rem;line-height:1}
+.semana .logro{margin-top:12px;color:var(--limon);font-weight:800}
+#entreno{padding-bottom:16px;scroll-margin-top:12px}
+.barras{display:flex;align-items:flex-end;gap:12px;margin-top:10px}
+.barras p{flex:1;margin:0;text-align:center}
+.barras b,.barras small{display:block}
+.barras span{display:block;max-width:44px;margin:4px auto;border-radius:6px 6px 0 0;background:var(--hoja);min-height:2px}
+.gustos{margin-top:24px}
+.gustos .chip{display:flex;align-items:center;gap:4px;background:var(--menta);padding:0 4px 0 14px}
+.gustos .chip button{width:40px;height:44px;border:0;background:none;font-weight:800}
+.gustos form{margin-bottom:12px}
+.aviso span b,.aviso2 b{display:block;font-size:1.1rem}
+.aviso span,.aviso2 span{font-weight:400;font-size:1rem}
+.aviso.item:has(:checked) span{text-decoration:none;opacity:1}
+.aviso.item:has(:checked) i{opacity:1}
+.aviso2{border-top:1px solid #32173a1f;padding:11px 0 4px}
+.aviso2 p{display:flex;gap:10px;margin:0;line-height:1.2}
+.aviso2 p i{font-size:1.6rem;line-height:1}
+
 #toast{position:fixed;z-index:9;left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;padding:14px 18px;border-radius:16px;background:#b3361a;color:#fff;font-weight:800;text-align:center;opacity:0;transform:translateY(12px);pointer-events:none;transition:.2s}
 #toast.ver{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
