@@ -1,4 +1,3 @@
-// La URL de tu Apps Script va en config.js, no aquí: este archivo se puede reemplazar sin perder nada.
 const API = String(window.MI_URL || '').trim();
 
 // Con ?demo se ve una casa de ejemplo (demo.js), y con ?demo=nutricion, la del plan de Nutrición.
@@ -8,8 +7,8 @@ const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', '
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const ALERGIAS = ['Gluten', 'Lactosa', 'Huevo', 'Frutos secos', 'Cacahuete', 'Pescado', 'Marisco', 'Soja', 'Sésamo'];
 const SUPERS = ['Mercadona', 'Lidl', 'Carrefour', 'Aldi', 'Dia', 'Consum', 'Alcampo'];
-const PESTANAS = [['menu', '🍽️', 'Menú'], ['compra', '🛒', 'Compra'], ['despensa', '🥕', 'Despensa'], ['observaciones', '✏️', 'Observaciones']];
-const PESTANAS_NUTRI = [['menu', '🍽️', 'Menú'], ['compra', '🛒', 'Compra'], ['diario', '📒', 'Diario'], ['progreso', '📈', 'Progreso'], ['despensa', '🥕', 'Despensa']];
+const PESTANAS = [['menu', '🍽️', 'Menú'], ['compra', '🛒', 'Compra'], ['entrenos', '💪', 'Entrenos'], ['despensa', '🥕', 'Despensa'], ['observaciones', '✏️', 'Observaciones']];
+const PESTANAS_NUTRI = [['menu', '🍽️', 'Menú'], ['compra', '🛒', 'Compra'], ['diario', '📒', 'Diario'], ['entrenos', '💪', 'Entrenos'], ['progreso', '📈', 'Progreso'], ['despensa', '🥕', 'Despensa']];
 const ACTIVIDAD = {'Sedentario': 'casi sin ejercicio', 'Actividad ligera': '1 a 3 días por semana', 'Actividad moderada': '3 a 5 días por semana', 'Actividad intensa': '6 o 7 días por semana', 'Actividad muy intensa': 'a diario y trabajo físico'};
 const OBJETIVOS = ['Pérdida de grasa', 'Recomposición corporal', 'Mantenimiento', 'Ganancia muscular'];
 const CICLO = ['Menstruación', 'Fase folicular', 'Ovulación', 'Fase lútea'];
@@ -57,7 +56,7 @@ const diaDe = f => DIAS[(f.getUTCDay() + 6) % 7];
 const rango = lunes => { const a = fechaDe(lunes, 0), b = fechaDe(lunes, 6); return `${a.getUTCDate()}${a.getUTCMonth() !== b.getUTCMonth() ? ' de ' + MESES[a.getUTCMonth()] : ''} al ${b.getUTCDate()} de ${MESES[b.getUTCMonth()]}`; };
 
 // ---------- Estado ----------
-const S = {t: guardado.leer('t'), d: null, vista: 'menu', semana: 0, dia: 0, ticks: guardado.leer('ticks') || {}, desfase: 0, cargado: 0, persona: '1', hist: null, sub: 'despensa', fecha: null, borr: {}};
+const S = {t: guardado.leer('t'), d: null, vista: 'menu', semana: 0, dia: 0, ticks: guardado.leer('ticks') || {}, desfase: 0, cargado: 0, persona: '1', hist: null, sub: 'despensa', fecha: null, borr: {}, abre: {comidas: true}, entreno: null, peso: false, ir: Q.get('ir')};
 let CONFIG = guardado.leer('config') || {nombre: 'Mi Menú Organizado', platos: [], whatsapp: ''};
 
 function recibir(r) {
@@ -76,7 +75,7 @@ function irAHoy() {
   S.semana = Math.max(0, i);
   S.dia = i < 0 ? 0 : Math.min(6, Math.round((fechaDe(hoy, 0) - fechaDe(S.d.semanas[i].lunes, 0)) / 864e5));
 }
-function salir(motivo) { S.t = null; S.d = null; S.ticks = {}; S.hist = null; S.borr = {}; S.persona = '1'; guardado.borrar(); entrada(typeof motivo === 'string' ? motivo : ''); }
+function salir(motivo) { S.entreno = null; S.peso = false; S.t = null; S.d = null; S.ticks = {}; S.hist = null; S.borr = {}; S.persona = '1'; guardado.borrar(); entrada(typeof motivo === 'string' ? motivo : ''); }
 
 // ---------- Entrada ----------
 function entrada(motivo) {
@@ -93,22 +92,26 @@ function entrada(motivo) {
     const f = e.target;
     conBoton(f.querySelector('button'), async () => {
       const r = await pedir({a: 'entrar', usuario: f.usuario.value, pin: f.pin.value});
-      S.t = r.t; guardado.poner('t', r.t); guardado.poner('usuario', f.usuario.value.trim()); navigator.storage?.persist?.(); delete r.t;
-      recibir(r); irAHoy(); S.vista = 'menu'; pintar();
+      S.t = r.t; guardado.poner('t', r.t); guardado.poner('usuario', f.usuario.value.trim()); olvidarMovilAjeno(); navigator.storage?.persist?.(); delete r.t;
+      recibir(r); irAHoy(); S.vista = destino(); pintar();
     });
   };
   $('#nuevo').onclick = () => asistente(null);
 }
 
-// ---------- Marco con las cuatro pestañas ----------
+// ---------- Marco con las pestañas ----------
+const pestanas = () => nutri() ? PESTANAS_NUTRI : PESTANAS;
+function destino() { const v = S.ir; S.ir = null; return pestanas().some(p => p[0] === v) ? v : 'menu'; } // la pantalla que pide un recordatorio
+function irA(v, sub) { S.vista = v; if (sub) S.sub = sub; S.hist = null; pintar(); scrollTo(0, 0); }
 function pintar() {
   app.className = 'dentro';
-  app.innerHTML = `<header><img src="logo.png" alt=""><p>Hola, ${esc(S.d.nombre.split(' ')[0])}</p><button id="micasa">🏠 Mi casa</button></header>
+  app.innerHTML = `<header><img src="logo.png" alt=""><p>Hola, ${esc(S.d.nombre.split(' ')[0])}</p><button id="campana" aria-label="Recordatorios">🔔</button><button id="micasa">🏠 Mi casa</button></header>
   <main id="vista"></main>
-  <nav>${(nutri() ? PESTANAS_NUTRI : PESTANAS).map(p => `<button data-v="${p[0]}" ${S.vista === p[0] ? 'aria-current="page"' : ''}><i>${p[1]}</i>${p[2]}</button>`).join('')}</nav>`;
-  $$('nav button').forEach(b => b.onclick = () => { S.vista = b.dataset.v; S.hist = null; pintar(); scrollTo(0, 0); });
+  <nav>${pestanas().map(p => `<button data-v="${p[0]}" ${S.vista === p[0] ? 'aria-current="page"' : ''}><i>${p[1]}</i>${p[2]}</button>`).join('')}</nav>`;
+  $$('nav button').forEach(b => b.onclick = () => irA(b.dataset.v));
+  $('#campana').onclick = () => irA('avisos');
   $('#micasa').onclick = miCasa;
-  ({menu: verMenu, compra: verCompra, despensa: verApuntes, observaciones: verApuntes, diario: verDiario, progreso: verProgreso})[S.vista]();
+  ({menu: verMenu, compra: verCompra, despensa: verApuntes, observaciones: verApuntes, diario: verDiario, progreso: verProgreso, entrenos: verEntrenos, avisos: verAvisos})[S.vista]();
 }
 function selectorSemana() {
   if (S.d.semanas.length < 2) return '';
@@ -122,9 +125,8 @@ function activarSemanas() {
     pintar();
   });
 }
-// En el plan de Nutrición puede haber varias personas con la misma dieta
 function selectorPersona() {
-  const g = nutri() ? S.d.seguimiento.personas : [];
+  const g = S.d.seguimiento?.personas || [];
   if (!g.some(p => p.n === S.persona)) S.persona = '1';
   return g.length < 2 ? '' : `<div class="semanas personas">${g.map(p => `<button data-p="${esc(p.n)}" aria-pressed="${p.n === S.persona}">${esc(p.nombre || 'Persona ' + p.n)}</button>`).join('')}</div>`;
 }
@@ -135,21 +137,28 @@ const sinMenu = () => `<div class="vacio"><i>🍳</i><h2>Tu menú está en camin
 // ---------- Menú: el día en grande y la semana en miniatura ----------
 function verMenu() {
   const sem = semanaVista(), hay = S.d.historial?.length, abrir = () => { const b = $('#anteriores'); if (b) b.onclick = verHistorial; };
-  if (!sem) { $('#vista').innerHTML = sinMenu() + (hay ? '<button class="boton claro" id="anteriores">Ver semanas anteriores</button>' : ''); abrir(); return; }
+  if (!sem) { $('#vista').innerHTML = sinMenu() + (hay ? '<button class="boton claro" id="anteriores">Ver semanas anteriores</button>' : '') + tarjetaPedir(); abrir(); activarPedir(); return; }
   const hoy = hoyISO();
-  $('#vista').innerHTML = `${S.hist ? '<button class="volver">← Semanas anteriores</button>' : selectorSemana()}${selectorPersona()}${sem.nota ? `<p class="nota"><b>Nota para ti</b>${esc(sem.nota)}</p>` : ''}<section id="grande" aria-live="polite"></section>
+  $('#vista').innerHTML = `${S.hist ? '<button class="volver">← Semanas anteriores</button>' : selectorSemana()}${nutri() ? selectorPersona() : ''}${sem.nota ? `<p class="nota"><b>Nota para ti</b>${esc(sem.nota)}</p>` : ''}<section id="grande" aria-live="polite"></section>
   <h2 class="titulillo">Toda la semana <small>${rango(sem.lunes)}</small></h2>
   <div class="tira" tabindex="-1">${sem.dias.map((d, i) => {
     const f = fechaDe(sem.lunes, i), esHoy = f.toISOString().slice(0, 10) === hoy;
     return `<button class="mini" data-d="${i}" aria-label="${diaDe(f)} ${f.getUTCDate()}${esHoy ? ', hoy' : ''}"><b>${esHoy ? 'Hoy' : diaDe(f).slice(0, 3)}</b><span class="num">${f.getUTCDate()}</span>${d.map(c => `<span class="linea"><i>${esc(c.emoji || '🍽️')}</i>${esc(c.plato)}</span>`).join('')}</button>`;
-  }).join('')}</div><div id="semacros">${tablaMacros(sem)}</div>${!S.hist && hay ? '<button class="boton claro" id="anteriores">Ver semanas anteriores</button>' : ''}`;
-  abrir();
+  }).join('')}</div><div id="semacros">${tablaMacros(sem)}</div>${!S.hist && hay ? '<button class="boton claro" id="anteriores">Ver semanas anteriores</button>' : ''}${S.hist ? '' : tarjetaPedir()}`;
+  abrir(); activarPedir();
   if (S.hist) $('.volver').onclick = verHistorial;
   activarPersonas(verMenu);
   $$('.mini').forEach(b => b.onclick = () => { S.dia = Number(b.dataset.d); verDia(true); });
   activarSemanas();
   verDia(false);
 }
+// Al final de Menú y de Compra, mientras se pueda pedir el siguiente menú
+function tarjetaPedir() {
+  const c = S.d.cierre;
+  if (S.d.pedido || !c.abierto || c.limite && c.limite <= ahora()) return '';
+  return `<button class="pide"><i>🥕</i><span><b>¿Pides tu próximo menú?</b>${c.limite ? `Tienes hasta ${esc(c.texto || CONFIG.cierreTexto)}.` : 'Cuéntame qué tienes en la despensa.'}</span><em>›</em></button>`;
+}
+function activarPedir() { const b = $('.pide'); if (b) b.onclick = () => irA('despensa', 'despensa'); }
 const semanaVista = () => S.hist || S.d.semanas[S.semana];
 function verHistorial() {
   S.hist = null;
@@ -200,12 +209,13 @@ function verDia(mover) {
 const tachado = x => S.ticks[x.id] ?? x.ok;
 function verCompra() {
   const sem = S.d.semanas[S.semana];
-  if (!sem) { $('#vista').innerHTML = sinMenu(); return; }
+  if (!sem) { $('#vista').innerHTML = sinMenu() + tarjetaPedir(); activarPedir(); return; }
   const secciones = [...new Set(sem.compra.map(x => x.seccion))];
   $('#vista').innerHTML = `${selectorSemana()}<h1 class="tit">Lista de la compra</h1>
   <div class="avance"><p id="cuantos"></p><div><span id="barra"></span></div></div>
   ${secciones.map(s => `<section class="grupo"><h2>${esc(s)}</h2>${sem.compra.filter(x => x.seccion === s).map(x =>
-    `<label class="item"><input type="checkbox" data-id="${esc(x.id)}" ${tachado(x) ? 'checked' : ''}><i>${esc(x.emoji || '🛒')}</i><span>${esc(x.producto)}</span><small>${esc(x.cantidad)}</small></label>`).join('')}</section>`).join('')}`;
+    `<label class="item"><input type="checkbox" data-id="${esc(x.id)}" ${tachado(x) ? 'checked' : ''}><i>${esc(x.emoji || '🛒')}</i><span>${esc(x.producto)}</span><small>${esc(x.cantidad)}</small></label>`).join('')}</section>`).join('')}${tarjetaPedir()}`;
+  activarPedir();
   const contar = () => {
     const n = sem.compra.filter(tachado).length, t = sem.compra.length;
     $('#cuantos').textContent = n === t ? '¡Compra hecha! 🎉' : `Llevas ${n} de ${t}`;
@@ -252,12 +262,13 @@ function verApuntes() {
     : '<label>Observación<textarea name="texto" required maxlength="300" rows="3" placeholder="El viernes como fuera"></textarea></label>'}
     <div class="chips">${ideas.map(i => `<button type="button" class="chip">${i}</button>`).join('')}</div><button class="boton">Añadir</button></form>` : ''}
   <ul class="apuntes">${lista.map(x => `<li><span>${esc(x.texto)}${x.cantidad ? ` <small>${esc(x.cantidad)}</small>` : ''}</span>${c.abierto ? `<button data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.texto)}">✕</button>` : ''}</li>`).join('') || `<li class="nada">${d ? 'Aún no has apuntado nada.' : 'Sin observaciones por ahora.'}</li>`}</ul>
-  ${c.abierto ? (S.d.pedido ? '<p class="hecho">✅ Menú pedido. Puedes seguir apuntando hasta el cierre.</p>' : '<button class="boton verde" id="pedir">Ya está todo: pedir mi menú</button>') : ''}`;
+  ${c.abierto ? (S.d.pedido ? '<p class="hecho">✅ Menú pedido. Puedes seguir apuntando hasta el cierre.</p>' : '<button class="boton verde" id="pedir">Ya está todo: pedir mi menú</button>') : ''}${d ? '' : seccionGustos()}`;
+  if (!d) activarGustos();
   $$('.sub button').forEach(b => b.onclick = () => { S.sub = b.dataset.q; verApuntes(); });
   if ($('#pedir')) $('#pedir').onclick = e => conBoton(e.target, async () => { recibir(await pedir({a: 'pedir'})); if ($('#reloj')) verApuntes(); toast('¡Pedido! Ya lo tengo apuntado.'); });
   const f = $('#nuevo');
   if (f) {
-    $$('.chip').forEach(b => b.onclick = () => { f.texto.value = d ? b.textContent.replace(/^\S+\s/, '') : b.textContent; (d ? f.cantidad : f.texto).focus(); });
+    $$('#nuevo .chip').forEach(b => b.onclick = () => { f.texto.value = d ? b.textContent.replace(/^\S+\s/, '') : b.textContent; (d ? f.cantidad : f.texto).focus(); });
     f.onsubmit = e => { e.preventDefault(); cambiarApuntes(f.querySelector('.boton'), {a: 'anadir', texto: f.texto.value, cantidad: f.cantidad?.value}); };
   }
   $$('.apuntes button').forEach(b => b.onclick = () => cambiarApuntes(b, {a: 'quitar', id: b.dataset.id}));
@@ -266,6 +277,18 @@ function verApuntes() {
 function cambiarApuntes(b, cuerpo) {
   const vista = S.vista;
   conBoton(b, async () => { recibir(await pedir({...cuerpo, tipo: nutri() ? S.sub : vista})); if (S.vista === vista && $('#reloj')) verApuntes(); });
+}
+// Lo que no gusta se puede cambiar siempre, aunque la despensa esté cerrada
+function seccionGustos() {
+  const l = trocear(S.d.casa.no_comen);
+  return `<section class="grupo gustos"><h2>Lo que no me gusta</h2><p>No lo pondré en tus menús. Las alergias van en Mi casa.</p>
+  <div class="chips">${l.map(x => `<span class="chip">${esc(x)}<button data-g="${esc(x)}" aria-label="Quitar ${esc(x)}">✕</button></span>`).join('')}</div>
+  <form id="gusto" class="dos anade"><label>Alimento o comida<input name="texto" required maxlength="60" placeholder="Coliflor"></label><button class="boton">Añadir</button></form></section>`;
+}
+function activarGustos() {
+  const cambiar = (b, cuerpo) => conBoton(b, async () => { recibir(await pedir({a: 'gusto', ...cuerpo})); if ($('#gusto')) { const y = scrollY; verApuntes(); scrollTo(0, y); } });
+  $('#gusto').onsubmit = e => { e.preventDefault(); cambiar(e.target.querySelector('.boton'), {texto: e.target.texto.value}); };
+  $$('[data-g]').forEach(b => b.onclick = () => cambiar(b, {texto: b.dataset.g, quitar: true}));
 }
 function reloj() {
   const r = app.querySelector('#reloj');
@@ -295,21 +318,27 @@ function verDiario() {
   if (!S.fecha || S.fecha > hoy || S.fecha < sumaDias(hoy, -7)) S.fecha = hoy;
   const b = borrador(), seg = S.d.seguimiento, guardado = seg.diario.some(x => x.n === S.persona && x.fecha === S.fecha);
   const sem = S.d.semanas.filter(s => S.fecha >= s.lunes && S.fecha <= sumaDias(s.lunes, 6)).pop(), dia = sem ? sem.dias[Math.round((fechaDe(S.fecha, 0) - fechaDe(sem.lunes, 0)) / 864e5)] : [];
-  const entrenos = seg.entrenos.filter(x => x.n === S.persona && x.fecha === S.fecha), acts = CONFIG.actividades || [];
+  const plega = (k, titulo) => `<details class="grupo plega" data-a="${k}" ${S.abre[k] ? 'open' : ''}><summary><h2>${titulo}</h2><small></small></summary>`;
   const paso = (k, titulo, emoji, uni) => `<div class="paso"><span>${emoji} ${titulo}</span><button type="button" data-k="${k}" data-d="-1" aria-label="Menos ${titulo.toLowerCase()}">−</button><b>${b[k] === '' ? '–' : num(b[k], 2)}<small> ${uni}</small></b><button type="button" data-k="${k}" data-d="1" aria-label="Más ${titulo.toLowerCase()}">+</button></div>`;
   const nota10 = (k, titulo, emoji) => `<label class="desliza">${emoji} ${titulo} <output>${b[k] || '–'}</output><input type="range" name="${k}" min="1" max="10" value="${b[k] || 5}" class="${b[k] ? '' : 'vacia'}"></label>`;
   $('#vista').innerHTML = `${selectorPersona()}<div class="fecha"><button data-f="-1" aria-label="Día anterior" ${S.fecha <= sumaDias(hoy, -7) ? 'disabled' : ''}>‹</button><h1>${cabecDia(S.fecha)}</h1><button data-f="1" aria-label="Día siguiente" ${S.fecha === hoy ? 'disabled' : ''}>›</button></div>
-  <section class="grupo"><h2>¿Qué comidas has hecho?</h2>${seg.comidas.map(c => { const m = dia.find(x => x.comida === c); return `<div class="comi"><i>${esc(m?.emoji || '🍽️')}</i><span><b>${esc(c)}</b>${m ? `<small>${esc(m.plato)}</small>` : ''}</span><button data-c="${esc(c)}" data-l="hechas" aria-pressed="${b.hechas.includes(c)}" aria-label="${esc(c)}: hecha">✓</button><button data-c="${esc(c)}" data-l="saltadas" aria-pressed="${b.saltadas.includes(c)}" aria-label="${esc(c)}: no hecha">✕</button></div>`; }).join('')}
-  <label>¿Algo fuera del plan?<textarea name="fuera" rows="2" maxlength="300" placeholder="Un trozo de tarta, una cerveza">${esc(b.fuera)}</textarea></label></section>
-  <section class="grupo"><h2>Agua, sueño y energía</h2>${paso('agua', 'Agua', '💧', 'l')}${paso('sueno', 'Sueño', '😴', 'h')}${nota10('calidad', 'Calidad del sueño', '🌙')}${nota10('energia', 'Energía', '⚡')}
-  <label>👟 Pasos<input name="pasos" inputmode="numeric" maxlength="5" value="${esc(b.pasos)}" placeholder="7500"></label></section>
-  <section class="grupo"><h2>¿Cómo te ha sentado?</h2><div class="chips" id="mol">${MOLESTIAS.map(m => `<button type="button" class="chip alergia" data-v="${m}" aria-pressed="${trocear(b.molestias).includes(m)}">${m}</button>`).join('')}</div>
+  ${plega('comidas', '¿Qué comidas has hecho?')}${seg.comidas.map(c => { const m = dia.find(x => x.comida === c); return `<div class="comi"><i>${esc(m?.emoji || '🍽️')}</i><span><b>${esc(c)}</b>${m ? `<small>${esc(m.plato)}</small>` : ''}</span><button data-c="${esc(c)}" data-l="hechas" aria-pressed="${b.hechas.includes(c)}" aria-label="${esc(c)}: hecha">✓</button><button data-c="${esc(c)}" data-l="saltadas" aria-pressed="${b.saltadas.includes(c)}" aria-label="${esc(c)}: no hecha">✕</button></div>`; }).join('')}
+  <label>¿Algo fuera del plan?<textarea name="fuera" rows="2" maxlength="300" placeholder="Un trozo de tarta, una cerveza">${esc(b.fuera)}</textarea></label></details>
+  ${plega('agua', 'Agua, sueño y energía')}${paso('agua', 'Agua', '💧', 'l')}${paso('sueno', 'Sueño', '😴', 'h')}${nota10('calidad', 'Calidad del sueño', '🌙')}${nota10('energia', 'Energía', '⚡')}
+  <label>👟 Pasos<input name="pasos" inputmode="numeric" maxlength="5" value="${esc(b.pasos)}" placeholder="7500"></label></details>
+  ${plega('sienta', '¿Cómo te ha sentado?')}<div class="chips" id="mol">${MOLESTIAS.map(m => `<button type="button" class="chip alergia" data-v="${m}" aria-pressed="${trocear(b.molestias).includes(m)}">${m}</button>`).join('')}</div>
   <label>Otras molestias<input name="otras" maxlength="100" value="${esc(trocear(b.molestias).filter(m => !MOLESTIAS.includes(m)).join(', '))}"></label>
-  ${yo().ciclo ? `<label>Ciclo<select name="ciclo"><option value="">Sin indicar</option>${[...new Set([...CICLO, b.ciclo])].filter(Boolean).map(c => `<option ${b.ciclo === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>` : ''}</section>
+  ${yo().ciclo ? `<label>Ciclo<select name="ciclo"><option value="">Sin indicar</option>${[...new Set([...CICLO, b.ciclo])].filter(Boolean).map(c => `<option ${b.ciclo === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>` : ''}</details>
   <button class="boton" id="guardaDia">${guardado ? 'Guardar cambios' : 'Guardar el día'}</button>
-  <section class="grupo"><h2>Entrenos</h2>${entrenos.map(x => `<div class="comi"><i>${esc(acts.find(a => a.nombre === x.tipo)?.emoji || '💪')}</i><span><b>${esc(x.tipo)}</b><small>${esc(x.minutos)} min${x.kcal ? `, unas ${num(x.kcal, 0)} kcal` : ''}</small></span><button data-e="${esc(x.id)}" aria-label="Quitar ${esc(x.tipo)}">✕</button></div>`).join('') || '<p>Ninguno este día.</p>'}
-  <details class="mas"><summary>Añadir entreno</summary><form id="entreno"><div class="chips" id="acts">${acts.map(a => `<button type="button" class="chip alergia" data-v="${esc(a.nombre)}" aria-pressed="false">${esc(a.emoji + ' ' + a.nombre)}</button>`).join('')}</div>
-  <div class="dos"><label>Minutos<input name="minutos" inputmode="numeric" maxlength="3" required></label><label>Esfuerzo (1 a 10)<input name="intensidad" inputmode="numeric" maxlength="2"></label></div><button class="boton">Añadir</button></form></details></section>`;
+  <div class="dos accesos"><button class="boton claro" id="irEntreno">💪 Añadir entreno</button><button class="boton claro" id="irPeso">⚖️ Añadir registro de peso</button></div>`;
+  $('#irEntreno').onclick = () => { S.entreno = S.fecha; irA('entrenos'); };
+  $('#irPeso').onclick = () => { S.peso = true; irA('progreso'); };
+  const resumen = () => { // lo apuntado se lee también con el apartado plegado
+    const t = {comidas: `${b.hechas.length} de ${seg.comidas.length}`, agua: [b.agua !== '' && num(b.agua, 2) + ' l', b.sueno !== '' && num(b.sueno, 1) + ' h', b.energia && '⚡ ' + b.energia].filter(Boolean).join(', '), sienta: b.molestias ? trocear(b.molestias).length + ' ⚠️' : ''};
+    $$('.plega').forEach(x => x.querySelector('summary small').textContent = t[x.dataset.a]);
+  };
+  $$('.plega').forEach(x => x.ontoggle = () => S.abre[x.dataset.a] = x.open);
+  $('#vista').onclick = $('#vista').oninput = resumen; resumen();
   activarPersonas(verDiario);
   const quedarse = fn => { const y = scrollY; fn(); scrollTo(0, y); };
   $$('.fecha button').forEach(x => x.onclick = () => { S.fecha = sumaDias(S.fecha, Number(x.dataset.f)); verDiario(); });
@@ -330,15 +359,115 @@ function verDiario() {
   $$('#mol .chip').forEach(x => x.onclick = () => { x.setAttribute('aria-pressed', x.getAttribute('aria-pressed') !== 'true'); mol(); });
   $('[name=otras]').oninput = mol;
   $('#guardaDia').onclick = e => { const k = S.persona + S.fecha, persona = S.persona, fecha = S.fecha; conBoton(e.target, async () => { recibir(await pedir({a: 'diario', persona, fecha, d: b})); delete S.borr[k]; toast('Día guardado. ¡Bien hecho!'); if (S.vista === 'diario' && $('#guardaDia')) quedarse(verDiario); }); };
-  $$('[data-e]').forEach(x => x.onclick = () => conBoton(x, async () => { recibir(await pedir({a: 'quitarEntreno', persona: S.persona, fecha: S.fecha, id: x.dataset.e})); if ($('#guardaDia')) quedarse(verDiario); }));
+}
+
+// ---------- Entrenos, en los dos planes ----------
+const lunesDe = f => sumaDias(f, -((fechaDe(f, 0).getUTCDay() + 6) % 7));
+function curiosidad(kcal, min) { // una distinta cada semana, de la pestaña Curiosidades
+  const l = CONFIG.curiosidades || [], turno = Math.round(Date.parse(lunesDe(hoyISO())) / 6048e5), vale = l.filter(c => c.medida === 'min' || kcal > 0);
+  const c = l.length && (vale.includes(l[turno % l.length]) ? l[turno % l.length] : vale[turno % vale.length]);
+  if (!c || !min) return '';
+  const v = (c.medida === 'min' ? min : kcal) / c.cada, n = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10;
+  return c.texto.replace('{n}', num(n)).replace(/\{([^|{}]*)\|([^|{}]*)\}/g, (_, uno, varios) => n === 1 ? uno : varios);
+}
+function verEntrenos() {
+  const seg = S.d.seguimiento;
+  if (!seg) { $('#vista').innerHTML = '<p class="cargando">Cargando tus entrenos…</p>'; return; }
+  const elige = selectorPersona(), hoy = hoyISO(), lunes = lunesDe(hoy), acts = CONFIG.actividades || [], meta = CONFIG.metaEntreno || 150;
+  const mios = seg.entrenos.filter(x => x.n === S.persona), entre = (a, b) => mios.filter(x => x.fecha >= a && x.fecha <= b), suma = (l, k) => l.reduce((a, x) => a + Number(x[k] || 0), 0);
+  const esta = entre(lunes, hoy).sort((a, b) => a.fecha < b.fecha ? 1 : -1), min = suma(esta, 'minutos'), kcal = suma(esta, 'kcal'), dato = curiosidad(kcal, min);
+  const antes = [4, 3, 2, 1].map(k => { const l = sumaDias(lunes, -7 * k); return {l, m: suma(entre(l, sumaDias(l, 6)), 'minutos')}; }), top = Math.max(meta, ...antes.map(x => x.m));
+  $('#vista').innerHTML = `${elige}<h1 class="tit">Mis entrenos</h1>
+  <section class="semana"><p>Esta semana</p><p class="cifra"><b>${num(min, 0)}</b> min <small>de ${num(meta, 0)}</small></p>
+  <div class="barra" role="progressbar" aria-label="Minutos de esta semana" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(min, meta)}"><span style="width:${Math.min(100, 100 * min / meta)}%"></span></div>
+  <p class="dato">${dato ? `<i>💡</i><span>${esc(dato)}.</span>` : '<i>👟</i><span>Apunta tu primer entreno y te cuento a qué equivale.</span>'}</p>${min >= meta ? '<p class="logro">🎉 Meta de la semana cumplida</p>' : ''}</section>
+  <button class="boton" id="abreEntreno" ${S.entreno ? 'hidden' : ''}>💪 Añadir entreno</button>
+  <form id="entreno" class="grupo" ${S.entreno ? '' : 'hidden'}><h2>¿Qué has hecho?</h2><div class="chips" id="acts">${acts.map(a => `<button type="button" class="chip alergia" data-v="${esc(a.nombre)}" aria-pressed="false">${esc(a.emoji + ' ' + a.nombre)}</button>`).join('')}</div>
+  <label>Día<select name="fecha">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => sumaDias(hoy, -k)).map(f => `<option value="${f}" ${f === S.entreno ? 'selected' : ''}>${cabecDia(f)}</option>`).join('')}</select></label>
+  <div class="dos"><label>Minutos<input name="minutos" inputmode="numeric" maxlength="3" required></label><label>Esfuerzo (1 a 10)<input name="intensidad" inputmode="numeric" maxlength="2"></label></div><button class="boton">Guardar entreno</button><button type="button" class="boton claro" id="cierraEntreno">Cancelar</button></form>
+  <section class="grupo"><h2>Entrenos de esta semana</h2>${esta.map(x => `<div class="comi"><i>${esc(acts.find(a => a.nombre === x.tipo)?.emoji || '💪')}</i><span><b>${esc(x.tipo)}</b><small>${cabecDia(x.fecha)}, ${esc(x.minutos)} min${x.kcal ? `, unas ${num(x.kcal, 0)} kcal` : ''}</small></span><button data-e="${esc(x.id)}" data-f="${esc(x.fecha)}" aria-label="Quitar ${esc(x.tipo)}">✕</button></div>`).join('') || '<p>Todavía ninguno.</p>'}</section>
+  ${antes.some(x => x.m) ? `<section class="grupo"><h2>Semanas anteriores</h2><div class="barras">${antes.map(x => `<p><b>${num(x.m, 0)}</b><span style="height:${Math.round(90 * x.m / top)}px"></span><small>${fechaTxt(x.l)}</small></p>`).join('')}</div><p>Minutos por semana, desde cada lunes.</p></section>` : ''}`;
+  activarPersonas(verEntrenos);
+  const abrir = v => { S.entreno = v; $('#entreno').hidden = !v; $('#abreEntreno').hidden = !!v; if (v) $('#entreno').scrollIntoView({block: 'start'}); };
+  $('#abreEntreno').onclick = () => abrir(hoy);
+  $('#cierraEntreno').onclick = () => abrir(null);
+  if (S.entreno) setTimeout(() => $('#entreno')?.scrollIntoView({block: 'start'}));
   $$('#acts .chip').forEach(x => x.onclick = () => $$('#acts .chip').forEach(y => y.setAttribute('aria-pressed', y === x)));
+  $$('[data-e]').forEach(x => x.onclick = () => conBoton(x, async () => { recibir(await pedir({a: 'quitarEntreno', persona: S.persona, fecha: x.dataset.f, id: x.dataset.e})); if ($('#entreno')) { const y = scrollY; verEntrenos(); scrollTo(0, y); } }));
   $('#entreno').onsubmit = e => {
     e.preventDefault();
     const f = e.target, tipo = $('#acts [aria-pressed=true]')?.dataset.v;
     if (!tipo) return toast('Elige qué has hecho.');
-    conBoton(f.querySelector('.boton'), async () => { recibir(await pedir({a: 'entreno', persona: S.persona, fecha: S.fecha, d: {tipo, minutos: f.minutos.value, intensidad: f.intensidad.value}})); if ($('#guardaDia')) quedarse(verDiario); });
+    conBoton(f.querySelector('.boton'), async () => {
+      recibir(await pedir({a: 'entreno', persona: S.persona, fecha: f.fecha.value, d: {tipo, minutos: f.minutos.value, intensidad: f.intensidad.value}}));
+      S.entreno = null; toast('Entreno guardado. ¡Bien hecho!');
+      if ($('#entreno')) { verEntrenos(); scrollTo(0, 0); }
+    });
   };
 }
+
+// ---------- Recordatorios en el móvil ----------
+const esIphone = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const instalada = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone === true;
+const puedeAvisar = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const yoUsuario = () => String(guardado.leer('usuario') || '').toLowerCase();
+async function suscripcion() {
+  if (DEMO || !puedeAvisar()) return null;
+  const reg = await navigator.serviceWorker.getRegistration('./');
+  return reg ? reg.pushManager.getSubscription() : null;
+}
+async function mandarMovil(sub, quitar) {
+  const j = sub.toJSON();
+  recibir(await pedir({a: 'movil', direccion: j.endpoint, clave: j.keys.p256dh, secreto: j.keys.auth, quitar: !!quitar}));
+  guardado.poner('movil', quitar ? null : {quien: yoUsuario(), direccion: j.endpoint});
+}
+async function olvidarMovilAjeno() { // si entra otra casa en este móvil, no le llegan los avisos de la anterior
+  try { const m = guardado.leer('movil'); if (m && m.quien !== yoUsuario()) { await (await suscripcion())?.unsubscribe(); guardado.poner('movil', null); } } catch { /* nada */ }
+}
+async function repasarMovil() { // el navegador puede cambiar la dirección del móvil con el tiempo
+  try { const m = guardado.leer('movil'), s = m && m.quien === yoUsuario() && await suscripcion(); if (s && s.endpoint !== m.direccion) await mandarMovil(s); } catch { /* se intenta otro día */ }
+}
+async function activarMovil() {
+  if (DEMO) throw new Error('En el ejemplo no se mandan avisos.');
+  const permiso = await Notification.requestPermission(); // tiene que ir justo después del toque
+  if (permiso !== 'granted') { verAvisos(); throw new Error('No has dado permiso para los avisos.'); }
+  await navigator.serviceWorker.register('sw.js');
+  const reg = await navigator.serviceWorker.ready, clave = Uint8Array.from(atob(CONFIG.clavePush.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  let sub;
+  try {
+    const vieja = await reg.pushManager.getSubscription();
+    if (vieja) await vieja.unsubscribe();
+    sub = await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: clave});
+  } catch { throw new Error('Tu móvil no ha podido activar los avisos. Prueba otra vez.'); }
+  await mandarMovil(sub);
+  const r = S.d.recordatorios; // la primera vez se encienden todos; luego cada quien quita los que quiera
+  if (!r.menu && !r.diario && !r.peso) recibir(await pedir({a: 'avisos', d: {menu: true, diario: nutri(), peso: nutri() ? 'Semanal' : ''}}));
+}
+async function verAvisos() {
+  const r = S.d.recordatorios, h = CONFIG.avisos || {};
+  if (!r) { $('#vista').innerHTML = '<p class="cargando">Los recordatorios todavía no están disponibles.</p>'; return; }
+  let sub = null;
+  try { sub = await suscripcion(); } catch { /* sin avisos */ }
+  if (S.vista !== 'avisos' || !$('#vista')) return;
+  const activo = sub && r.moviles > 0 && Notification.permission === 'granted';
+  const estado = activo ? '<p class="hecho">✅ Avisos activados en este móvil</p><button class="boton claro" id="prueba">Enviarme una prueba</button><button class="boton claro" id="apagar">Apagar en este móvil</button>'
+    : esIphone && !instalada() && !DEMO ? '<p class="nota"><b>Primero, pon la app en tu pantalla de inicio</b>En Safari, toca Compartir y luego «Añadir a pantalla de inicio». Ábrela desde ahí y vuelve a la 🔔.</p>'
+    : !DEMO && (!puedeAvisar() || !CONFIG.clavePush) ? '<p class="nota"><b>Este navegador no permite avisos</b>Prueba con Chrome en Android o con Safari en iPhone, con iOS 16.4 o posterior.</p>'
+    : !DEMO && Notification.permission === 'denied' ? '<p class="nota"><b>Los avisos están bloqueados</b>Actívalos en los ajustes del móvil, en las notificaciones de esta app, y vuelve aquí.</p>'
+    : '<button class="boton verde" id="activar">🔔 Activar en este móvil</button>';
+  const uno = (k, emoji, titulo, texto) => `<label class="item aviso"><i>${emoji}</i><span><b>${titulo}</b>${texto}</span><input type="checkbox" data-r="${k}" ${r[k] ? 'checked' : ''}></label>`;
+  $('#vista').innerHTML = `<h1 class="tit">Recordatorios</h1>${estado}
+  <section class="grupo"><h2>¿Qué te recuerdo?</h2>${uno('menu', '🥕', 'Pedir tu menú', `Unas ${num(h.menu || 24, 0)} horas antes de que cierre la despensa, si no lo has pedido.`)}
+  ${nutri() ? uno('diario', '📒', 'Rellenar tu diario', `Cada día desde las ${h.diario ?? 21}:00, si aún no lo has hecho.`) + `<div class="aviso2"><p><i>⚖️</i><span><b>Pesarte</b>Por la mañana, cuando toque.</span></p><div class="chips">${[['', 'Nunca'], ['Semanal', 'Cada semana'], ['Quincenal', 'Cada 2 semanas'], ['Dos por semana', '2 veces por semana']].map(([v, t]) => `<button class="chip alergia" data-w="${v}" aria-pressed="${r.peso === v}">${t}</button>`).join('')}</div></div>` : ''}</section>`;
+  const guardar = async d => { try { recibir(await pedir({a: 'avisos', d: {menu: r.menu, diario: r.diario, peso: r.peso, ...d}})); toast('Guardado.'); } catch (e) { toast(e.message); } if (S.vista === 'avisos') verAvisos(); };
+  $$('[data-r]').forEach(x => x.onchange = () => guardar({[x.dataset.r]: x.checked}));
+  $$('[data-w]').forEach(x => x.onclick = () => guardar({peso: x.dataset.w}));
+  const boton = (id, fn) => { const b = $(id); if (b) b.onclick = () => conBoton(b, fn); };
+  boton('#activar', async () => { await activarMovil(); if (S.vista === 'avisos') verAvisos(); toast('Listo. Mándate una prueba para verlo.'); });
+  boton('#prueba', async () => { await pedir({a: 'prueba'}); toast('Enviado. Te llegará en unos segundos.'); });
+  boton('#apagar', async () => { await mandarMovil(sub, true); await sub.unsubscribe(); if (S.vista === 'avisos') verAvisos(); });
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (!e.data?.ir) return; S.ir = e.data.ir; if (S.d && app.className === 'dentro') irA(destino(), 'despensa'); });
 
 // ---------- Progreso del plan de Nutrición ----------
 function verProgreso() {
@@ -349,17 +478,18 @@ function verProgreso() {
   const graf = (k, titulo, uni) => { const v = med.filter(m => m[k]); return v.length > 1 ? `<section class="grupo"><h2>${titulo}</h2><div class="graf" data-k="${k}" data-u="${uni}"></div></section>` : ''; };
   $('#vista').innerHTML = `${selectorPersona()}<h1 class="tit">Mi progreso</h1>
   <section class="grupo"><h2>Peso</h2>${ult ? `<p class="cifra"><b>${num(ult.peso)}</b> kg <small>${pesos.length > 1 ? `${cambio > 0 ? '+' : ''}${num(cambio)} kg desde el ${fechaTxt(pri.fecha)}` : fechaTxt(ult.fecha)}</small></p>` : '<p>Apunta tu primer peso para ver aquí cómo evoluciona.</p>'}${pesos.length > 1 ? '<div class="graf" data-k="peso" data-u="kg"></div>' : ''}
-  <details class="mas" ${ult ? '' : 'open'}><summary>Apuntar peso de hoy</summary><form id="medida"><p>Mejor en ayunas y después de ir al baño.</p><label>Peso (kg)<input name="peso" inputmode="decimal" maxlength="6" required></label><div class="dos"><label>Grasa (%)<input name="grasa" inputmode="decimal" maxlength="5"></label><label>Músculo (kg)<input name="musculo" inputmode="decimal" maxlength="5"></label></div><button class="boton">Guardar</button></form></details></section>
+  <button class="boton" id="abrePeso" ${S.peso ? 'hidden' : ''}>⚖️ Añadir registro de peso</button><form id="medida" ${S.peso ? '' : 'hidden'}><p>Mejor en ayunas y después de ir al baño.</p><label>Peso (kg)<input name="peso" inputmode="decimal" maxlength="6" required></label><div class="dos"><label>Grasa (%)<input name="grasa" inputmode="decimal" maxlength="5"></label><label>Músculo (kg)<input name="musculo" inputmode="decimal" maxlength="5"></label></div><button class="boton">Guardar</button></form></section>
   <section class="grupo"><h2>Últimos 7 días</h2><div class="datos"><p><b>${sem.length}</b>días apuntados</p><p><b>${t ? Math.round(100 * h / t) + ' %' : '–'}</b>comidas hechas</p><p><b>${media('agua')}</b>l de agua al día</p><p><b>${media('sueno')}</b>h de sueño</p><p><b>${media('energia')}</b>energía, sobre 10</p><p><b>${num(ent.reduce((a, x) => a + Number(x.minutos || 0), 0), 0)}</b>min de entreno</p></div></section>
   ${p.kcal ? `<section class="grupo"><h2>Mi objetivo diario</h2><p class="sub2">${esc(p.objetivo)}</p>${tarjetaMacros(p)}${p.get ? `<details class="mas"><summary>¿De dónde sale?</summary><dl><dt>${num(p.tmb, 0)} kcal en reposo</dt><dd>Lo que gasta tu cuerpo sin hacer nada (TMB).</dd><dt>+ ${num(p.geaf, 0)} kcal de actividad</dt><dd>Trabajo, pasos y entrenos (GEAF).</dd><dt>+ ${num(p.eta, 0)} kcal de digestión</dt><dd>Lo que cuesta digerir lo que comes (ETA).</dd><dt>= ${num(p.get, 0)} kcal al día</dt><dd>Con eso te mantienes (GET). Desde ahí ajusto según tu objetivo.</dd></dl></details>` : ''}</section>` : ''}
   ${graf('grasa', 'Grasa corporal', '%')}${graf('musculo', 'Masa muscular', 'kg')}
   ${med.length ? `<details class="mas grupo"><summary>Ver todos los registros</summary><table><tr><th>Fecha</th><th>Peso</th><th>Grasa</th><th>Músculo</th></tr>${[...med].reverse().map(m => `<tr><td>${fechaTxt(m.fecha)}</td><td>${m.peso ? num(m.peso) : ''}</td><td>${m.grasa ? num(m.grasa) + ' %' : ''}</td><td>${m.musculo ? num(m.musculo) : ''}</td></tr>`).join('')}</table></details>` : ''}`;
   activarPersonas(verProgreso);
+  $('#abrePeso').onclick = () => { S.peso = true; $('#abrePeso').hidden = true; $('#medida').hidden = false; $('#medida input').focus(); };
   $$('.graf').forEach(g => dibujarLinea(g, med.filter(m => m[g.dataset.k]).map(m => ({f: m.fecha, v: Number(m[g.dataset.k])})), g.dataset.u));
   $('#medida').onsubmit = e => {
     e.preventDefault();
     const f = e.target;
-    conBoton(f.querySelector('.boton'), async () => { recibir(await pedir({a: 'medida', persona: S.persona, d: {peso: f.peso.value, grasa: f.grasa.value, musculo: f.musculo.value}})); toast('Guardado.'); if (S.vista === 'progreso' && $('#medida')) verProgreso(); });
+    conBoton(f.querySelector('.boton'), async () => { recibir(await pedir({a: 'medida', persona: S.persona, d: {peso: f.peso.value, grasa: f.grasa.value, musculo: f.musculo.value}})); S.peso = false; toast('Guardado.'); if (S.vista === 'progreso' && $('#medida')) verProgreso(); });
   };
 }
 const fechaTxt = f => { const d = fechaDe(f, 0); return `${d.getUTCDate()} ${MESES[d.getUTCMonth()].slice(0, 3)}`; };
@@ -391,7 +521,10 @@ function miCasa() {
   <button class="boton claro" id="salir">Cerrar sesión</button>`;
   if (DEMO) $('#otra').onclick = () => { S.d = null; recibir(window.responderDemo({a: 'cambiar'})); S.vista = 'menu'; irAHoy(); pintar(); scrollTo(0, 0); };
   $('#editar').onclick = () => asistente(c);
-  $('#salir').onclick = () => { guardado.poner('usuario', ''); salir(); };
+  $('#salir').onclick = e => conBoton(e.target, async () => {
+    try { const s = await suscripcion(); if (s) { await mandarMovil(s, true).catch(() => {}); await s.unsubscribe(); } } catch { /* se cierra igual */ }
+    guardado.poner('movil', null); guardado.poner('usuario', ''); salir();
+  });
   scrollTo(0, 0);
 }
 
@@ -409,7 +542,7 @@ async function asistente(previa) {
       <label>Supermercado habitual<input name="supermercado" maxlength="60" value="${esc(c.supermercado)}"></label>
       <div class="chips" id="supers">${SUPERS.map(s => chip(s, c.supermercado === s) + s + '</button>').join('')}</div><input name="web" class="trampa" tabindex="-1" autocomplete="off" aria-hidden="true">`],
     [() => esNutri() ? '¿Para quién es el plan?' : '¿Cuántos sois en casa?', () => `${esNutri() ? '<p>Hasta 3 personas con la misma dieta, cada una con sus cantidades.</p>' : ''}<div class="contador"><button type="button" id="menos" aria-label="Quitar una persona">−</button><b>${c.personas.length}</b><button type="button" id="mas" aria-label="Añadir una persona">+</button></div>
-      ${c.personas.map((p, i) => { const mias = trocear(p.alergias); return `<fieldset data-i="${i}"><legend>Persona ${i + 1}</legend>${esNutri() ? `<label>Nombre<input name="nombre" maxlength="30" value="${esc(p.nombre)}"></label>` : ''}<div class="dos">
+      ${c.personas.map((p, i) => { const mias = trocear(p.alergias); return `<fieldset data-i="${i}"><legend>Persona ${i + 1}</legend><label>Nombre${esNutri() ? '' : ' (opcional)'}<input name="nombre" maxlength="30" value="${esc(p.nombre)}"></label><div class="dos">
       <label>Edad<input name="edad" type="number" inputmode="numeric" min="0" max="120" required value="${esc(p.edad)}"></label>
       <label>Peso (kg)<input name="peso" inputmode="decimal" maxlength="5" ${esNutri() ? 'required' : ''} value="${esc(String(p.peso ?? '').replace('.', ','))}"></label></div>
       ${esNutri() ? `<label>Altura (cm)<input name="altura" type="number" inputmode="numeric" min="50" max="250" required value="${esc(p.altura)}"></label>` : ''}<label>Género<select name="genero" ${esNutri() ? 'required' : ''}>${['', 'Mujer', 'Hombre', 'Otro'].map(g => `<option value="${g}" ${p.genero === g ? 'selected' : ''}>${g || 'Elige'}</option>`).join('')}</select></label>
@@ -430,7 +563,7 @@ async function asistente(previa) {
     if (paso === 0) ['nombre', 'whatsapp', 'supermercado', 'email'].forEach(k => c[k] = f[k].value.trim()), c.web = f.web.value;
     if (paso === 1) c.personas = [...f.querySelectorAll('fieldset')].map(s => {
       const v = n => s.querySelector(`[name=${n}]`)?.value.trim() ?? '', antes = c.personas[s.dataset.i] || {};
-      return {...antes, ...(esNutri() ? {nombre: v('nombre'), altura: v('altura'), objetivo: v('objetivo'), actividad: v('actividad'), suplementos: v('suplementos'), salud: v('salud'), ciclo: s.querySelector('.ciclo').getAttribute('aria-pressed') === 'true' ? 'Sí' : ''} : {}), edad: v('edad'), peso: v('peso').replace(',', '.'), genero: v('genero'), alergias: [...[...s.querySelectorAll('.alergia:not(.ciclo)[aria-pressed=true]')].map(b => b.dataset.v), v('otras')].filter(Boolean).join(', ')};
+      return {...antes, nombre: v('nombre'), ...(esNutri() ? {altura: v('altura'), objetivo: v('objetivo'), actividad: v('actividad'), suplementos: v('suplementos'), salud: v('salud'), ciclo: s.querySelector('.ciclo').getAttribute('aria-pressed') === 'true' ? 'Sí' : ''} : {}), edad: v('edad'), peso: v('peso').replace(',', '.'), genero: v('genero'), alergias: [...[...s.querySelectorAll('.alergia:not(.ciclo)[aria-pressed=true]')].map(b => b.dataset.v), v('otras')].filter(Boolean).join(', ')};
     });
     if (paso === 3) c.no_comen = f.no_comen.value.trim();
   };
@@ -501,22 +634,23 @@ async function refrescar() {
     recibir(await pedir({a: 'datos'}));
     if (antes !== S.d.semanas.map(s => s.lunes).join()) irAHoy();
     // No se repinta si la persona está escribiendo, leyendo una receta o en otra pantalla
-    if (app.className === 'dentro' && !S.hist && !$('.lista') && !['diario', 'progreso'].includes(S.vista) && $('nav [aria-current]') && !$('details[open]') && !$('#nuevo :focus') && ![...$$('#nuevo input,#nuevo textarea')].some(x => x.value)) pintar();
+    if (app.className === 'dentro' && !S.hist && !$('.lista') && !['diario', 'progreso', 'avisos'].includes(S.vista) && !S.entreno && $('nav [aria-current]') && !$('details[open]') && !$('#vista form :focus') && ![...$$('#nuevo input,#nuevo textarea,#gusto input')].some(x => x.value)) pintar();
   } catch { /* se queda lo último guardado */ } finally { setTimeout(() => refrescando = false, 15000); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.cargado > 3e5) refrescar(); });
 
 (function empezar() {
+  if (S.ir) history.replaceState(null, '', location.pathname);
   document.title = CONFIG.nombre;
   if (!DEMO && !API) { app.innerHTML = '<p class="cargando">Falta poner tu URL en config.js</p>'; return; }
   if (Q.has('alta')) return asistente(null);
   if (DEMO) { recibir(window.responderDemo({a: 'datos'})); irAHoy(); return pintar(); }
   S.d = S.t && guardado.leer('datos');
-  if (S.d && S.d.tipo) { irAHoy(); pintar(); refrescar(); mandarTicks(0); return; }
+  if (S.d && S.d.tipo) { irAHoy(); S.vista = destino(); pintar(); refrescar(); mandarTicks(0); repasarMovil(); return; }
   S.d = null;
   if (S.t) {
     app.innerHTML = '<p class="cargando">Cargando tu menú…</p>';
-    pedir({a: 'datos'}).then(r => { recibir(r); irAHoy(); pintar(); }).catch(e => { if (S.t) app.innerHTML = `<p class="cargando">${esc(e.message)}</p>`; });
+    pedir({a: 'datos'}).then(r => { recibir(r); irAHoy(); S.vista = destino(); pintar(); }).catch(e => { if (S.t) app.innerHTML = `<p class="cargando">${esc(e.message)}</p>`; });
     return;
   }
   entrada();
