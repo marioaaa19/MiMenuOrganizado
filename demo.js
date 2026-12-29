@@ -53,8 +53,49 @@ window.responderDemo = (() => {
       personas: [{edad: '38', genero: 'Mujer', peso: '63', alergias: ''}, {edad: '40', genero: 'Hombre', peso: '81', alergias: ''}, {edad: '8', genero: 'Mujer', peso: '27', alergias: 'Frutos secos'}],
       platos: ['Tortilla de patatas', 'Lentejas con verduras', 'Macarrones con tomate', 'Pizza casera']}
   };
-  let n = 10;
+  const DO = D;
+  let n = 10, actual = D;
+  D.tipo = 'Organizacion'; D.historial = []; D.seguimiento = null; D.pedido = false;
+  Object.assign(D.config, {objetivos: ['Pérdida de grasa', 'Recomposición corporal', 'Mantenimiento', 'Ganancia muscular'],
+    actividades: [['Fuerza', '🏋️'], ['Cardio ligero', '🚶'], ['Cardio moderado', '🏃'], ['Crossfit / funcional', '🔥'], ['Pádel', '🎾'], ['Yoga', '🧘']].map(([nombre, emoji]) => ({nombre, emoji}))});
+
+  // Ejemplo del plan de Nutrición: persona, menús y registros inventados
+  const cinco = ['Desayuno', 'Media mañana', 'Almuerzo', 'Merienda', 'Cena'];
+  const R = (plato, emoji, minutos, cant, kcal, p, h, g, receta) => ({plato, emoji, minutos: String(minutos), ingredientes: '', receta: receta || '', raciones: [{n: '1', cant, kcal, p, h, g}]});
+  const des = [R('Tostada con huevo y tomate', '🍳', 8, '60 g de pan integral, 2 huevos, 80 g de tomate, 5 g de aceite', 370, 21, 30, 18, 'Tuesta el pan y haz los huevos a la plancha con el aceite.'),
+    R('Avena con yogur y plátano', '🍌', 5, '45 g de avena, 200 g de yogur natural, 100 g de plátano', 385, 17, 58, 9, 'Mezcla todo y déjalo reposar 5 minutos.')];
+  const mm = [R('Kiwi y nueces', '🥝', 1, '150 g de kiwi, 15 g de nueces', 190, 4, 19, 10), R('Yogur griego con fresas', '🍓', 2, '150 g de yogur griego 0 %, 150 g de fresas', 140, 16, 17, 1)];
+  const me = [R('Queso batido con manzana', '🍎', 2, '200 g de queso fresco batido, 150 g de manzana', 175, 17, 25, 1), R('Tostada de pavo', '🥪', 4, '40 g de pan integral, 60 g de pavo, 80 g de tomate', 175, 17, 21, 2)];
+  const fuerte = [
+    [R('Lentejas con verduras', '🍲', 40, '80 g de lentejas, 150 g de verduras, 10 g de aceite, 40 g de pan', 560, 29, 78, 14, 'Sofríe la verdura, añade las lentejas y cuece 35 minutos.'), R('Merluza con patata y judías', '🐟', 25, '220 g de merluza, 200 g de patata, 200 g de judías verdes, 15 g de aceite', 560, 44, 47, 21)],
+    [R('Pollo con arroz y pimientos', '🍗', 30, '160 g de pechuga, 80 g de arroz, 150 g de pimiento, 12 g de aceite', 630, 46, 72, 16, 'Dora el pollo, saltea el pimiento y sirve con el arroz cocido.'), R('Tortilla con ensalada', '🥗', 15, '2 huevos, 1 clara, 200 g de ensalada, 60 g de pan, 12 g de aceite', 540, 27, 42, 28)],
+    [R('Pasta integral con atún', '🍝', 20, '85 g de pasta, 120 g de atún al natural, 150 g de tomate, 12 g de aceite', 590, 42, 69, 15), R('Pavo a la plancha con calabacín', '🥒', 15, '180 g de pavo, 250 g de calabacín, 50 g de pan, 15 g de aceite', 560, 50, 35, 23)],
+    [R('Garbanzos con espinacas', '🥬', 20, '200 g de garbanzos cocidos, 200 g de espinacas, 1 huevo, 12 g de aceite', 570, 30, 55, 24), R('Salmón con brócoli', '🐟', 15, '150 g de salmón, 250 g de brócoli, 150 g de patata', 560, 41, 38, 27)]
+  ];
+  const dias = [0, 1, 2, 3, 4, 5, 6].map(i => { const [al, ce] = fuerte[i % 4]; const cena = i === 5 ? {plato: 'Libre', emoji: '🎉', minutos: '', ingredientes: '', receta: '', raciones: []} : ce; return [des[i % 2], mm[i % 2], al, me[i % 2], cena].map((m, k) => ({comida: cinco[k], ...structuredClone(m)})); });
+  const suma = d => { const t = {n: '1', kcal: 0, p: 0, h: 0, g: 0}; d.forEach(c => c.raciones.forEach(r => ['kcal', 'p', 'h', 'g'].forEach(k => t[k] += r[k]))); return [t]; };
+  const hace = k => { const d = new Date(hoy); d.setUTCDate(d.getUTCDate() - k); return iso(d); };
+  const N = Object.assign({}, D, {
+    nombre: 'Clara', tipo: 'Nutricion', historial: [iso(dia(-7)), iso(dia(-14))],
+    semanas: [{lunes: iso(dia(0)), nota: 'Vas muy bien con el agua. Esta semana, intenta no saltarte la merienda.', dias, totales: dias.map(suma), compra: D.semanas[0].compra.map(x => ({...x, id: 'n' + x.id}))}],
+    despensa: [{id: '4', texto: 'Espinacas', cantidad: '200 g'}], observaciones: [{id: '5', texto: 'El sábado ceno fuera'}],
+    casa: {nombre: 'Clara', whatsapp: '34600000001', email: '', supermercado: 'Mercadona', no_comen: 'Hígado', platos: ['Lentejas con verduras'], personas: [{nombre: 'Clara', edad: '34', genero: 'Mujer', peso: '67', altura: '167', actividad: 'Actividad moderada', objetivo: 'Pérdida de grasa', alergias: '', suplementos: '', ciclo: '', salud: ''}]},
+    seguimiento: {
+      comidas: cinco, personas: [{n: '1', nombre: 'Clara', ciclo: false, objetivo: 'Pérdida de grasa', peso: 64.2, tmb: 1355, geaf: 745, eta: 210, get: 2310, kcal: 1960, p: 128, h: 215, g: 65}],
+      medidas: [67, 66.4, 66.5, 65.8, 65.3, 65.4, 64.9, 64.2].map((v, i) => ({n: '1', fecha: hace((7 - i) * 7 + 1), peso: String(v), grasa: String([29, 28.8, 28.7, 28.3, 28, 27.9, 27.6, 27.2][i]), musculo: ''})),
+      diario: [1, 2, 3, 4, 5].map(k => ({n: '1', fecha: hace(k), hechas: k === 3 ? cinco.filter(c => c !== 'Merienda') : cinco, saltadas: k === 3 ? ['Merienda'] : [], fuera: '', agua: String([2, 2.25, 1.75, 2, 2.5][k - 1]), sueno: String([7.5, 7, 6.5, 8, 7][k - 1]), calidad: '7', energia: String([8, 7, 6, 8, 7][k - 1]), pasos: '8200', molestias: '', ciclo: ''})),
+      entrenos: [{id: 'e1', n: '1', fecha: hace(1), tipo: 'Fuerza', minutos: '50', intensidad: '7', kcal: '214'}, {id: 'e2', n: '1', fecha: hace(4), tipo: 'Cardio ligero', minutos: '40', intensidad: '4', kcal: '193'}]
+    }
+  });
+  if (/nutricion/.test(new URLSearchParams(location.search).get('demo') || '')) actual = N;
   return p => {
+    const D = p.a === 'cambiar' ? (actual = actual.tipo === 'Nutricion' ? DO : N) : actual, seg = D.seguimiento, hoyT = p.fecha || iso(hoy), mio = x => x.n === p.persona && x.fecha === hoyT;
+    if (p.a === 'pedir') D.pedido = true;
+    if (p.a === 'semana') return structuredClone({ok: true, semana: {...D.semanas[0], lunes: p.lunes, nota: ''}});
+    if (p.a === 'diario') { seg.diario = seg.diario.filter(x => !mio(x)); seg.diario.push({...p.d, n: p.persona, fecha: hoyT}); }
+    if (p.a === 'medida') { seg.medidas = seg.medidas.filter(x => !mio(x)); seg.medidas.push({n: p.persona, fecha: hoyT, peso: p.d.peso.replace(',', '.'), grasa: p.d.grasa.replace(',', '.'), musculo: p.d.musculo.replace(',', '.')}); }
+    if (p.a === 'entreno') seg.entrenos.push({id: 'e' + n++, n: p.persona, fecha: hoyT, ...p.d, kcal: String(Math.round(5 * 64 * p.d.minutos / 60))});
+    if (p.a === 'quitarEntreno') seg.entrenos = seg.entrenos.filter(x => x.id !== p.id);
     if (p.a === 'anadir') D[p.tipo].push({id: String(n++), texto: p.texto.trim(), cantidad: (p.cantidad || '').trim()});
     if (p.a === 'quitar') D[p.tipo] = D[p.tipo].filter(x => x.id !== p.id);
     if (p.a === 'casa') { D.casa = p.casa; D.nombre = p.casa.nombre; }
