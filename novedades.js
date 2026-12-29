@@ -1,10 +1,11 @@
 // NOVEDADES DE LA APP. En cada actualización se añade un bloque ARRIBA del todo, con un número de versión nuevo.
 // nuevo = lo añadido, mejor = lo mejorado, arreglado = lo corregido. Escríbelo como se lo contarías a un cliente.
+// Solo lo que el cliente ve o puede usar. NUNCA temas internos: cómo se tratan los datos o las alergias, de dónde salen los valores, etc.
 // Para que una línea salga solo en un plan: {t: 'texto', plan: 'Nutricion'} o {t: 'texto', plan: 'Organizacion'}
 window.NOVEDADES = [
   {v: '3.2', fecha: '29 de diciembre de 2026',
-    nuevo: ['🛡️ Alergias y «no me gusta» bloqueados: no salen en tu menú, ni en la compra, ni al sustituir. Al escribirlos ves qué queda bloqueado.', '🏷️ Aviso «mira la etiqueta» cuando un producto puede llevar trazas de tu alergia según la marca.', '🔄 Botón «Sustituir»: cambia un alimento o el plato entero y las cantidades y la compra se ajustan solas.', '💬 Ayuda siempre a mano, abajo a la derecha: toca tu problema y te digo cómo resolverlo.', '🌙 Modo oscuro: tócalo arriba, junto a la campana.', '📣 Esta pantalla, para que sepas qué cambia en cada actualización.'],
-    mejor: ['🇪🇸 Valores de los alimentos de la base oficial española (AESAN).'], arreglado: []},
+    nuevo: ['🔄 Botón «Sustituir»: cambia un alimento o el plato entero y las cantidades y la compra se ajustan solas.', '💬 Ayuda siempre a mano, abajo a la derecha: toca tu problema y te digo cómo resolverlo.', '🌙 Modo oscuro: tócalo arriba, junto a la campana.', '📣 Esta pantalla, para que sepas qué cambia en cada actualización.'],
+    mejor: [], arreglado: []},
   {v: '3.0', fecha: '29 de diciembre de 2026',
     nuevo: ['🏋️ Gimnasio con rutinas, ejercicios con dibujos y registro de series, como servicio aparte.', '🏃 Muchas más actividades para apuntar, con las calorías según la intensidad.'], mejor: [], arreglado: []},
   {v: '2.2', fecha: '29 de diciembre de 2026',
