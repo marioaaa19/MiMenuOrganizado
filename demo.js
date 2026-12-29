@@ -55,9 +55,19 @@ window.responderDemo = (() => {
   };
   const DO = D;
   let n = 10, actual = D;
-  D.tipo = 'Organizacion'; D.historial = []; D.seguimiento = null; D.pedido = false;
+  D.tipo = 'Organizacion'; D.historial = []; D.pedido = false; D.recordatorios = {menu: true, diario: false, peso: '', moviles: 0};
   Object.assign(D.config, {objetivos: ['Pérdida de grasa', 'Recomposición corporal', 'Mantenimiento', 'Ganancia muscular'],
-    actividades: [['Fuerza', '🏋️'], ['Cardio ligero', '🚶'], ['Cardio moderado', '🏃'], ['Crossfit / funcional', '🔥'], ['Pádel', '🎾'], ['Yoga', '🧘']].map(([nombre, emoji]) => ({nombre, emoji}))});
+    actividades: [['Fuerza', '🏋️'], ['Cardio ligero', '🚶'], ['Cardio moderado', '🏃'], ['Crossfit / funcional', '🔥'], ['Pádel', '🎾'], ['Yoga', '🧘']].map(([nombre, emoji]) => ({nombre, emoji})),
+    metaEntreno: 150, avisos: {menu: 24, diario: 21}, curiosidades: [
+      {texto: 'La energía que has gastado haría hervir {n} {litro|litros} de agua del grifo', medida: 'kcal', cada: 85},
+      {texto: 'Con la energía que has gastado cargarías un móvil {n} {vez|veces}', medida: 'kcal', cada: 13},
+      {texto: 'Has entrenado lo que duran {n} {partido|partidos} de fútbol', medida: 'min', cada: 90}]});
+  const haceDias = k => { const d = new Date(hoy); d.setUTCDate(d.getUTCDate() - k); return iso(d); };
+  // Entrenos inventados: los de esta semana y los de las cuatro anteriores
+  const entrenosDe = lista => lista.map(([k, tipo, minutos, kcal], i) => ({id: 'e' + i, n: '1', fecha: haceDias(k), tipo, minutos: String(minutos), intensidad: '6', kcal: String(kcal)}));
+  const semanaHoy = (new Date(hoy).getUTCDay() + 6) % 7;
+  const pasados = [[3, 'Cardio ligero', 45, 160], [5, 'Fuerza', 50, 210], [9, 'Pádel', 90, 560], [12, 'Yoga', 40, 110], [17, 'Fuerza', 50, 210], [19, 'Cardio ligero', 35, 130], [24, 'Pádel', 90, 560]].map(([k, ...x]) => [k + semanaHoy, ...x]);
+  D.seguimiento = {comidas: [], medidas: [], diario: [], personas: D.casa.personas.map((p, i) => ({n: String(i + 1), nombre: p.nombre || '', peso: Number(p.peso) || 65})), entrenos: entrenosDe([[0, 'Cardio moderado', 40, 290], ...(semanaHoy ? [[1, 'Yoga', 45, 120]] : []), ...pasados])};
 
   // Ejemplo del plan de Nutrición: persona, menús y registros inventados
   const cinco = ['Desayuno', 'Media mañana', 'Almuerzo', 'Merienda', 'Cena'];
@@ -76,7 +86,7 @@ window.responderDemo = (() => {
   const suma = d => { const t = {n: '1', kcal: 0, p: 0, h: 0, g: 0}; d.forEach(c => c.raciones.forEach(r => ['kcal', 'p', 'h', 'g'].forEach(k => t[k] += r[k]))); return [t]; };
   const hace = k => { const d = new Date(hoy); d.setUTCDate(d.getUTCDate() - k); return iso(d); };
   const N = Object.assign({}, D, {
-    nombre: 'Clara', tipo: 'Nutricion', historial: [iso(dia(-7)), iso(dia(-14))],
+    nombre: 'Clara', tipo: 'Nutricion', recordatorios: {menu: true, diario: true, peso: 'Semanal', moviles: 0}, historial: [iso(dia(-7)), iso(dia(-14))],
     semanas: [{lunes: iso(dia(0)), nota: 'Vas muy bien con el agua. Esta semana, intenta no saltarte la merienda.', dias, totales: dias.map(suma), compra: D.semanas[0].compra.map(x => ({...x, id: 'n' + x.id}))}],
     despensa: [{id: '4', texto: 'Espinacas', cantidad: '200 g'}], observaciones: [{id: '5', texto: 'El sábado ceno fuera'}],
     casa: {nombre: 'Clara', whatsapp: '34600000001', email: '', supermercado: 'Mercadona', no_comen: 'Hígado', platos: ['Lentejas con verduras'], personas: [{nombre: 'Clara', edad: '34', genero: 'Mujer', peso: '67', altura: '167', actividad: 'Actividad moderada', objetivo: 'Pérdida de grasa', alergias: '', suplementos: '', ciclo: '', salud: ''}]},
@@ -84,7 +94,7 @@ window.responderDemo = (() => {
       comidas: cinco, personas: [{n: '1', nombre: 'Clara', ciclo: false, objetivo: 'Pérdida de grasa', peso: 64.2, tmb: 1355, geaf: 745, eta: 210, get: 2310, kcal: 1960, p: 128, h: 215, g: 65}],
       medidas: [67, 66.4, 66.5, 65.8, 65.3, 65.4, 64.9, 64.2].map((v, i) => ({n: '1', fecha: hace((7 - i) * 7 + 1), peso: String(v), grasa: String([29, 28.8, 28.7, 28.3, 28, 27.9, 27.6, 27.2][i]), musculo: ''})),
       diario: [1, 2, 3, 4, 5].map(k => ({n: '1', fecha: hace(k), hechas: k === 3 ? cinco.filter(c => c !== 'Merienda') : cinco, saltadas: k === 3 ? ['Merienda'] : [], fuera: '', agua: String([2, 2.25, 1.75, 2, 2.5][k - 1]), sueno: String([7.5, 7, 6.5, 8, 7][k - 1]), calidad: '7', energia: String([8, 7, 6, 8, 7][k - 1]), pasos: '8200', molestias: '', ciclo: ''})),
-      entrenos: [{id: 'e1', n: '1', fecha: hace(1), tipo: 'Fuerza', minutos: '50', intensidad: '7', kcal: '214'}, {id: 'e2', n: '1', fecha: hace(4), tipo: 'Cardio ligero', minutos: '40', intensidad: '4', kcal: '193'}]
+      entrenos: entrenosDe([[0, 'Fuerza', 50, 214], ...(semanaHoy ? [[1, 'Cardio ligero', 40, 193]] : []), ...pasados])
     }
   });
   if (/nutricion/.test(new URLSearchParams(location.search).get('demo') || '')) actual = N;
@@ -96,6 +106,8 @@ window.responderDemo = (() => {
     if (p.a === 'medida') { seg.medidas = seg.medidas.filter(x => !mio(x)); seg.medidas.push({n: p.persona, fecha: hoyT, peso: p.d.peso.replace(',', '.'), grasa: p.d.grasa.replace(',', '.'), musculo: p.d.musculo.replace(',', '.')}); }
     if (p.a === 'entreno') seg.entrenos.push({id: 'e' + n++, n: p.persona, fecha: hoyT, ...p.d, kcal: String(Math.round(5 * 64 * p.d.minutos / 60))});
     if (p.a === 'quitarEntreno') seg.entrenos = seg.entrenos.filter(x => x.id !== p.id);
+    if (p.a === 'gusto') { const l = D.casa.no_comen.split(',').map(x => x.trim()).filter(x => x && x !== p.texto); if (!p.quitar) l.push(p.texto.trim()); D.casa.no_comen = l.join(', '); }
+    if (p.a === 'avisos') D.recordatorios = {...D.recordatorios, ...p.d};
     if (p.a === 'anadir') D[p.tipo].push({id: String(n++), texto: p.texto.trim(), cantidad: (p.cantidad || '').trim()});
     if (p.a === 'quitar') D[p.tipo] = D[p.tipo].filter(x => x.id !== p.id);
     if (p.a === 'casa') { D.casa = p.casa; D.nombre = p.casa.nombre; }
