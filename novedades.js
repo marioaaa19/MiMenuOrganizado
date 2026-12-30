@@ -3,6 +3,12 @@
 // Solo lo que el cliente ve o puede usar. NUNCA temas internos: cómo se tratan los datos o las alergias, de dónde salen los valores, etc.
 // Para que una línea salga solo en un plan: {t: 'texto', plan: 'Nutricion'} o {t: 'texto', plan: 'Organizacion'}
 window.NOVEDADES = [
+  {v: '3.7', fecha: '30 de diciembre de 2026',
+    nuevo: [{t: '👥 «¿Quién come?» en cada comida: quita o añade personas e invitados y las cantidades se ajustan a cada uno.', plan: 'Organizacion'}],
+    mejor: ['Las novedades solo salen al entrar cuando hay algo nuevo. Las anteriores están en ⚙️ > Novedades.']},
+  {v: '3.6', fecha: '30 de diciembre de 2026',
+    nuevo: ['🔄 Botón «Actualizar» en ⚙️, para ver al momento los últimos cambios de tu menú.'],
+    mejor: ['La app se pone al día antes al volver a abrirla.'], arreglado: ['Si al entrar tarda en responder, lo intenta otra vez sola.', 'Si no te gusta la crema de cacahuete, ya no desaparecen el gazpacho ni las cremas de verduras.', 'Al terminar el registro y volver al inicio ya no sale un texto raro encima de «Usuario».']},
   {v: '3.5', fecha: '30 de diciembre de 2026',
     nuevo: ['⚙️ Botón de opciones, arriba: tamaño de la letra, modo oscuro, recordatorios y tus datos, todo junto.', '👍 👎 Dime qué platos te gustan y cuáles no, y lo tendré en cuenta en tus próximos menús.', '🔔 Aviso en el móvil en cuanto tengas tu menú nuevo. Actívalo en ⚙️, Recordatorios.'],
     mejor: ['Todo se ajusta mejor a los móviles pequeños.', '💬 La ayuda está ahora arriba, para que no tape nada.'], arreglado: []},
@@ -31,18 +37,15 @@ function listaNovedades(n) {
   return grupo('Nuevo', n.nuevo) + grupo('Mejorado', n.mejor) + grupo('Arreglado', n.arreglado);
 }
 function verNovedades(todas) {
-  const l = window.NOVEDADES, visto = guardado.leer('novedades'), corte = l.findIndex(n => n.v === visto);
-  const nuevas = todas ? l : l.slice(0, corte > 0 ? corte : 1); // quien nunca las ha visto, solo la última
+  const l = window.NOVEDADES;
+  const nuevas = todas ? l : l.slice(0, 1);
   guardado.poner('novedades', l[0].v); S.novedades = true;
   const v = ventana(`<p class="sello">✨ ${todas ? `Versión ${esc(l[0].v)}` : 'App actualizada'}</p><h2>${todas ? 'Novedades' : 'Hay novedades'}</h2>${nuevas.map(n => { const h = listaNovedades(n); return h ? `<section><p class="ver2">Versión ${esc(n.v)} <small>${esc(n.fecha)}</small></p>${h}</section>` : ''; }).join('')}<button class="boton" id="vale">Entendido</button>`, 'noved');
   v.querySelector('#vale').onclick = () => v.close();
 }
-// Al entrar: si hay versión nueva se abre la pantalla; si no, una línea dice que todo sigue igual
+// Al entrar: solo si hay versión nueva, y solo la última. El historial está en ⚙️ > Novedades
 function avisarNovedades() {
   const l = window.NOVEDADES;
   if (!l || !l.length || !S.d || S.novedades) return;
   if (guardado.leer('novedades') !== l[0].v) return verNovedades(false);
-  S.novedades = true; S.alDia = true;
-  if (S.vista === 'menu' && $('#grande')) verMenu();
 }
-const lineaAlDia = () => S.alDia && window.NOVEDADES ? `<button class="aldia" id="aldia">✅ Sin actualizaciones desde tu última visita <u>Ver historial</u></button>` : '';
