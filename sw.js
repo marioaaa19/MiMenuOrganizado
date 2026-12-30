@@ -10,7 +10,7 @@ self.addEventListener('notificationclick', e => {
   e.notification.close();
   const ir = e.notification.data?.ir || 'menu';
   e.waitUntil((async () => {
-    const abiertas = (await self.clients.matchAll({type: 'window', includeUncontrolled: true})).filter(c => c.url.startsWith(self.registration.scope));
+    const abiertas = (await self.clients.matchAll({type: 'window', includeUncontrolled: true})).filter(c => c.url.startsWith(self.registration.scope) && !/\/(info|cartel)(\.html)?([?#]|$)/.test(c.url)); // la página de venta y el cartel no son la app
     if (!abiertas.length) return self.clients.openWindow('./?ir=' + encodeURIComponent(ir));
     try { await abiertas[0].focus(); } catch { /* algunos móviles no dejan */ }
     abiertas[0].postMessage({ir});
