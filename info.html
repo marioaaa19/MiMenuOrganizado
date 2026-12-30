@@ -52,6 +52,10 @@ h1 em{display:block;font-style:normal;color:var(--limon)}
 .portada .movil{width:min(320px,86%);height:380px;margin:0 auto;border-bottom:0;border-radius:38px 38px 0 0}
 .portada .movil img{border-radius:29px 29px 0 0}
 
+.ejemplos{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.ejemplos p{grid-column:1/-1;font-weight:800}
+.ejemplos .boton{padding:14px 6px}
+
 /* Pasos */
 .pasos{display:grid;gap:26px}
 .pasos li{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start}
@@ -63,6 +67,11 @@ h1 em{display:block;font-style:normal;color:var(--limon)}
 .fotos{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 20px 14px;margin:0 -20px}
 .fotos li{flex:0 0 250px;scroll-snap-align:center}
 .fotos p{margin-top:12px;font-weight:800;font-size:1.1rem;line-height:1.25}
+
+.etiqueta{display:inline-block;margin-bottom:12px;padding:6px 14px;border-radius:99px;background:var(--tinta);color:#fff;font-weight:800}
+.oscuro .etiqueta{background:var(--limon);color:var(--tinta)}
+.oscuro .movil{border-color:#6d4a7c;background:#6d4a7c}
+.prueba{max-width:440px;margin:22px auto 0}
 
 /* Planes */
 .planes{display:grid;gap:18px}
@@ -118,7 +127,7 @@ details p{padding:0 40px 18px 0;max-width:40em}
  .pasos{grid-template-columns:1fr 1fr;gap:36px 50px}.planes{grid-template-columns:1fr 1fr}.plan{padding:36px;display:flex;flex-direction:column}
  .plan .hueco{flex:1}
  .extras{grid-template-columns:1fr 1fr;gap:30px}
- .fotos{overflow:visible;justify-content:space-between}.fotos li{flex:0 1 230px}
+ .fotos{overflow:visible;justify-content:center;gap:36px}.fotos li{flex:0 1 230px}
  .quien .ancho.confoto{grid-template-columns:300px 1fr;align-items:center}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -131,7 +140,7 @@ details p{padding:0 40px 18px 0;max-width:40em}
     <h1>¿Qué comemos hoy? <em>Ya está decidido.</em></h1>
     <p class="sub">Te preparo el menú de la semana con tus platos de siempre y te dejo hecha la lista de la compra.</p>
   </div>
-  <div class="ctas"><a class="boton" href="./?alta">Quiero empezar</a><a class="boton linea" href="./?demo">Ver un ejemplo de la app</a></div>
+  <div class="ctas"><a class="boton" href="./?alta">Quiero empezar</a><div class="ejemplos"><p>Entra en un ejemplo:</p><a class="boton linea" href="./?demo">Organización</a><a class="boton linea" href="./?demo=nutricion">Nutrición</a></div></div>
   <div class="movil"><img src="venta-menu.jpg" alt="La app con el desayuno, el almuerzo y la cena de hoy" width="780" height="1400"></div>
 </div></header>
 
@@ -146,14 +155,27 @@ details p{padding:0 40px 18px 0;max-width:40em}
   </ol>
 </div></section>
 
-<section class="menta"><div class="ancho">
-  <h2>Míralo por dentro</h2>
-  <ul class="fotos" tabindex="0" aria-label="Pantallas de la app">
+<section class="menta" id="organizacion"><div class="ancho">
+  <p class="etiqueta">🗓️ Organización</p>
+  <h2>La semana de toda la casa</h2>
+  <ul class="fotos" tabindex="0" aria-label="Pantallas de Organización">
     <li><div class="movil"><img src="venta-menu.jpg" alt="Menú de hoy con tres comidas" loading="lazy" width="780" height="1400"></div><p>Qué toca hoy, con su receta</p></li>
     <li><div class="movil"><img src="venta-compra.jpg" alt="Lista de la compra con casillas para tachar" loading="lazy" width="780" height="1400"></div><p>La compra, para ir tachando</p></li>
     <li><div class="movil"><img src="venta-cambiar.jpg" alt="Tres opciones para cambiar la cena" loading="lazy" width="780" height="1400"></div><p>¿No te apetece? Cámbialo por otro plato</p></li>
-    <li><div class="movil"><img src="venta-nutricion.jpg" alt="Menú de Nutrición con calorías y macros" loading="lazy" width="780" height="1400"></div><p>En Nutrición, calorías y macros</p></li>
   </ul>
+  <a class="boton oscuro prueba" href="./?demo">Probar el ejemplo de Organización</a>
+</div></section>
+
+<section class="oscuro" id="nutricion"><div class="ancho">
+  <p class="etiqueta">🎯 Nutrición</p>
+  <h2>Tu objetivo, día a día</h2>
+  <ul class="fotos" tabindex="0" aria-label="Pantallas de Nutrición">
+    <li><div class="movil"><img src="venta-nutricion.jpg" alt="Menú de hoy con las calorías, las proteínas, los hidratos y las grasas" loading="lazy" width="780" height="1400"></div><p>Tus calorías y macros de hoy</p></li>
+    <li><div class="movil"><img src="venta-cantidades.jpg" alt="Pasta con atún abierta, con los gramos de cada alimento y sus macros" loading="lazy" width="780" height="1400"></div><p>Los gramos exactos de cada plato</p></li>
+    <li><div class="movil"><img src="venta-diario.jpg" alt="Diario con las comidas del día para marcar" loading="lazy" width="780" height="1400"></div><p>Marcas lo que has comido</p></li>
+    <li><div class="movil"><img src="venta-progreso.jpg" alt="Gráfica del peso y resumen de los últimos siete días" loading="lazy" width="780" height="1400"></div><p>Y ves cómo avanzas</p></li>
+  </ul>
+  <a class="boton prueba" href="./?demo=nutricion">Probar el ejemplo de Nutrición</a>
 </div></section>
 
 <section id="servicios"><div class="ancho">
@@ -184,6 +206,7 @@ details p{padding:0 40px 18px 0;max-width:40em}
     </article>
   </div>
   <ul class="extras">
+    <li><i>🔥</i><span><strong>Entrenos y marcas personales</strong>Incluido en los dos servicios: tus WOD (EMOM, AMRAP, fuerza…), tus calorías y tus marcas.</span></li>
     <li><i>🏋️</i><span><strong>Rutinas de gimnasio</strong>Se pueden añadir a los dos servicios, con un coste adicional.</span></li>
     <li><i>🍽️</i><span><strong>¿Alguien en casa come distinto?</strong>Puedo preparar un menú paralelo, con un coste adicional.</span></li>
   </ul>
