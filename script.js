@@ -80,7 +80,7 @@ function opciones() {
   const fila = (id, emoji, titulo, texto) => `<button class="opcion" id="${id}"><i>${emoji}</i><span><b>${titulo}</b>${texto}</span><em>›</em></button>`;
   const v = ventana(`<h2>Opciones</h2><p class="rotulo" id="rt">Tamaño</p><div class="tamanos" role="group" aria-labelledby="rt">${TAMANOS.map(([k, n]) => `<button data-tam="${k}" aria-pressed="${k === tam}"><b aria-hidden="true">A</b>${n}</button>`).join('')}</div>
   <p class="rotulo" id="rc">Colores</p><div class="tamanos dosop" role="group" aria-labelledby="rc"><button data-luz="" aria-pressed="${!TEMA}">☀️ Claro</button><button data-luz="1" aria-pressed="${TEMA}">🌙 Oscuro</button></div>
-  ${dentro ? `<div class="filas">${fila('actual', '🔄', 'Actualizar', 'Trae los últimos cambios')}${fila('campana', '🔔', 'Recordatorios', 'Menú publicado y lo que quieras')}${fila('micasa', sois('👤', '🏠'), miSitio(), 'Datos, alergias y platos')}${fila('onoved', '✨', 'Novedades', 'Qué ha cambiado en la app')}</div>` : ''}`, 'opcs');
+  ${dentro ? `<div class="filas">${fila('actual', '🔄', 'Actualizar', 'Trae los últimos cambios')}${haySup() ? fila('misup', '💊', 'Mis suplementos', 'Qué tomas y cómo tomarlo') : ''}${fila('campana', '🔔', 'Recordatorios', 'Menú publicado y lo que quieras')}${fila('micasa', sois('👤', '🏠'), miSitio(), 'Datos, alergias y platos')}${fila('onoved', '✨', 'Novedades', 'Qué ha cambiado en la app')}</div>` : ''}`, 'opcs');
   const marca = (s, b) => v.querySelectorAll(s).forEach(x => x.setAttribute('aria-pressed', x === b));
   v.querySelectorAll('[data-tam]').forEach(b => b.onclick = () => { cambiarTamano(b.dataset.tam); marca('[data-tam]', b); });
   v.querySelectorAll('[data-luz]').forEach(b => b.onclick = () => { if (!!b.dataset.luz !== TEMA) cambiarTema(); marca('[data-luz]', b); });
@@ -90,7 +90,7 @@ function opciones() {
     if (!v.open || !S.d) return;
     irAHoy(); v.close(); pintar(); scrollTo(0, 0); toast('Todo al día.', true);
   }));
-  al('#campana', () => { v.close(); irA('avisos'); }); al('#micasa', () => { v.close(); miCasa(); }); al('#onoved', () => verNovedades(true));
+  al('#misup', () => { v.close(); irA('suplementos'); }); al('#campana', () => { v.close(); irA('avisos'); }); al('#micasa', () => { v.close(); miCasa(); }); al('#onoved', () => verNovedades(true));
 }
 
 // ---------- Estado ----------
@@ -115,7 +115,7 @@ function irAHoy() {
   // Si viene del aviso «Ya tienes tu menú», se abre el último publicado
   if (S.ultimo && S.d.semanas.length && S.d.semanas.at(-1).lunes > hoy) { S.semana = S.d.semanas.length - 1; S.dia = 0; }
 }
-function salir(motivo) { cerrarVentana(); S.novedades = false; S.quien = null; S.reparto = false; S.abierta = null; S.entreno = null; S.ses = undefined; S.subE = S.diaE = S.ejer = null; S.peso = false; S.t = null; S.d = null; S.platos = null; S.ticks = {}; S.hist = null; S.borr = {}; S.persona = '1'; guardado.borrar(); entrada(typeof motivo === 'string' ? motivo : ''); }
+function salir(motivo) { cerrarVentana(); S.novedades = false; S.quien = null; S.reparto = false; S.abierta = null; S.entreno = null; S.ses = undefined; S.subE = S.diaE = S.ejer = S.cross = S.marcaV = null; S.marcaF = false; S.peso = false; S.t = null; S.d = null; S.platos = null; S.ticks = {}; S.hist = null; S.borr = {}; S.persona = '1'; guardado.borrar(); entrada(typeof motivo === 'string' ? motivo : ''); }
 
 // ---------- Entrada ----------
 function entrada(motivo) {
@@ -143,7 +143,7 @@ function entrada(motivo) {
 // ---------- Marco con las pestañas ----------
 const pestanas = () => nutri() ? PESTANAS_NUTRI : PESTANAS;
 function destino() { const v = S.ir; S.ir = null; if (v === 'publicado') { S.ultimo = true; irAHoy(); return 'menu'; } return pestanas().some(p => p[0] === v) ? v : 'menu'; } // la pantalla que pide un recordatorio
-function irA(v, sub) { S.abierta = null; if (v !== S.vista) S.diaE = S.ejer = null; S.vista = v; if (sub) S.sub = sub; S.hist = null; pintar(); scrollTo(0, 0); }
+function irA(v, sub) { S.abierta = null; if (v !== S.vista) { S.diaE = S.ejer = S.marcaV = null; S.marcaF = false; } S.vista = v; if (sub) S.sub = sub; S.hist = null; pintar(); scrollTo(0, 0); }
 function pintar() {
   app.className = 'dentro';
   app.innerHTML = `<header><img src="logo.png" alt=""><p>Hola, ${esc(S.d.nombre.split(' ')[0])}</p><button id="ayudar" aria-label="Ayuda">💬</button>${botonOpciones()}</header>
@@ -152,7 +152,7 @@ function pintar() {
   $$('nav button').forEach(b => b.onclick = () => irA(b.dataset.v));
   $('#ayudar').onclick = () => abrirAyuda();
   $('#opciones').onclick = opciones;
-  ({menu: verMenu, compra: verCompra, despensa: verApuntes, observaciones: verApuntes, diario: verDiario, progreso: verProgreso, entrenos: verEntrenos, avisos: verAvisos})[S.vista]();
+  ({menu: verMenu, compra: verCompra, despensa: verApuntes, observaciones: verApuntes, diario: verDiario, progreso: verProgreso, entrenos: verEntrenos, avisos: verAvisos, suplementos: verSuplementos})[S.vista]();
   if (S.d.sustituir) cargarPlatos().catch(() => {}); // si falla, se vuelve a pedir al sustituir
 }
 function selectorSemana() {
@@ -172,7 +172,7 @@ function selectorPersona() {
   if (!g.some(p => p.n === S.persona)) S.persona = '1';
   return g.length < 2 ? '' : `<div class="semanas personas">${g.map(p => `<button data-p="${esc(p.n)}" aria-pressed="${p.n === S.persona}">${esc(p.nombre || 'Persona ' + p.n)}</button>`).join('')}</div>`;
 }
-function activarPersonas(fn) { $$('.personas button').forEach(b => b.onclick = () => { S.persona = b.dataset.p; S.diaE = S.ejer = null; fn(); }); }
+function activarPersonas(fn) { $$('.personas button').forEach(b => b.onclick = () => { S.persona = b.dataset.p; S.diaE = S.ejer = S.marcaV = null; fn(); }); }
 const yo = () => S.d.seguimiento.personas.find(p => p.n === S.persona) || {};
 const sinMenu = () => `<div class="vacio"><i>🍳</i><h2>Tu menú está en camino</h2><p>En cuanto lo publique, lo verás aquí.</p></div>`;
 
@@ -186,7 +186,7 @@ function verMenu() {
   <div class="tira" tabindex="-1">${sem.dias.map((d, i) => {
     const f = fechaDe(sem.lunes, i), esHoy = f.toISOString().slice(0, 10) === hoy;
     return `<button class="mini" data-d="${i}" aria-label="${diaDe(f)} ${f.getUTCDate()}${esHoy ? ', hoy' : ''}"><b>${esHoy ? 'Hoy' : diaDe(f).slice(0, 3)}</b><span class="num">${f.getUTCDate()}</span>${d.map(c => `<span class="linea"><i>${esc(c.emoji || '🍽️')}</i>${esc(nombrePlato(c))}</span>`).join('')}</button>`;
-  }).join('')}</div><div id="semacros">${tablaMacros(sem)}</div>${!S.hist && hay ? '<button class="boton claro" id="anteriores">Ver semanas anteriores</button>' : ''}${S.hist ? '' : tarjetaPedir()}`;
+  }).join('')}</div><div id="semacros">${tablaMacros(sem)}</div>${!S.hist && hay ? '<button class="boton claro" id="anteriores">Ver semanas anteriores</button>' : ''}${S.hist ? '' : tarjetaPedir()}${accesoSup()}`;
   abrir(); activarPedir(); activarFaltan();
   if (S.hist) $('.volver').onclick = verHistorial;
   activarPersonas(verMenu);
@@ -238,7 +238,7 @@ function tarjetaMacros(t, meta) {
   return `<div class="macros"><p class="kcal"><b>${num(t.kcal, 0)}</b> kcal${meta?.kcal ? ` <small>de ${num(meta.kcal, 0)}</small>` : ''}</p><div>${una('p', 'Proteínas')}${una('h', 'Hidratos')}${una('g', 'Grasas')}</div></div>`;
 }
 // 👍 y 👎: una opinión por plato, vale para todos los menús
-const votable = c => !!S.d.opiniones && !!c.plato && !c.revision && !esLibre(c);
+const votable = c => !!S.d.opiniones && !!c.plato && !c.revision && !c.revisar && !esLibre(c);
 const claveVoto = t => plano(t).replace(/\s+/g, ' '), votoDe = t => (S.d.opiniones.find(x => x[0] === claveVoto(t)) || [])[1] || '';
 const botonesVoto = (c, ix) => votable(c) ? `<span class="votos">${[['si', '👍', 'Me gusta'], ['no', '👎', 'No me gusta']].map(([v, e, t]) => `<button class="voto" data-voto="${v}" data-ix="${ix}" aria-label="${t}: ${esc(c.plato)}" aria-pressed="${votoDe(c.plato) === v}">${e}</button>`).join('')}</span>` : '';
 let turnoVoto = 0;
@@ -261,16 +261,16 @@ function activarVotos(dia) {
 const nombrePlato = c => c.revision ? 'Elige otro plato' : c.plato;
 function verDia(mover) {
   const sem = semanaVista(), f = fechaDe(sem.lunes, S.dia), g = $('#grande');
-  const esHoy = f.toISOString().slice(0, 10) === hoyISO();
+  const esHoy = f.toISOString().slice(0, 10) === hoyISO(), diaN = (f.getUTCDay() + 6) % 7 + 1, comidasDia = sem.dias[S.dia].map(c => c.comida);
   g.innerHTML = `<h1>${esHoy ? '<em>Hoy</em> ' : ''}${diaDe(f)} ${f.getUTCDate()}</h1>
   ${nutri() ? cabeceraMacros(sem, (sem.totales?.[S.dia] || []).find(t => t.n === S.persona), S.hist || sem.dias[S.dia].some(c => /^(libre|fuera de casa)/i.test(c.plato)) ? null : yo()) : ''}
-  ${sem.dias[S.dia].map((c, ix) => {
+  ${suplesSueltos(diaN, comidasDia, true)}${sem.dias[S.dia].map((c, ix) => {
     const rac = (c.raciones || []).find(x => x.n === S.persona), mas = c.ingredientes || c.receta || rac?.cant || c.cambio || c.revision;
     const lista = rac ? rac.cant.split(/[,;](?!\d)/) : c.ingredientes.split(nutri() ? /\.\s+/ : /,(?!\d)/);
-    const cab = `<span class="plato"><i>${esc(c.revision ? '🍽️' : c.emoji || '🍽️')}</i></span><span class="que"><small>${esc(c.comida)}${c.minutos ? ` · ${esc(c.minutos)} min` : ''}${rac ? ` · ${num(rac.kcal, 0)} kcal` : ''}${marcaMesa(c)}</small><strong>${esc(nombrePlato(c))}</strong>${c.cambio ? '<small class="marca">🔁 Cambiado por ti</small>' : ''}</span>`, cambia = cambiable(c) ? `<button class="otra" data-entero="${ix}">🔄 ${c.revision ? 'Elegir otro' : 'Sustituir'}<span class="oculto"> ${esc(c.comida)}</span></button>` : '', acc = cambia || votable(c) ? `<span class="acciones">${cambia}${botonesVoto(c, ix)}</span>` : '';
-    return mas ? `<details data-m="${ix}" ${S.abierta === c.comida ? 'open' : ''}><summary>${cab}<span class="ver">${nutri() ? 'Ver' : 'Receta'}</span>${acc}</summary><div class="receta">${avisoCambio(c)}${panelMesa(c)}${listaSustituible(c, lista)}${repartoMesa(c)}${rac ? `<p class="mini-macros">${num(rac.p, 0)} g proteínas, ${num(rac.h, 0)} g hidratos, ${num(rac.g, 0)} g grasas</p>` : ''}${c.receta ? `<p>${esc(c.receta)}</p>${marcaMesa(c) && /\d/.test(c.receta) ? '<p class="aviso2">La receta está escrita para toda la casa: usa las cantidades de arriba.</p>' : ''}` : ''}</div></details>` : `<div class="fila">${cab}${acc}</div>`;
-  }).join('') || '<p>Este día no tiene comidas.</p>'}`;
-  activarSustituir(sem.dias[S.dia]); activarVotos(sem.dias[S.dia]); activarMesa(sem.dias[S.dia]);
+    const cab = `<span class="plato"><i>${esc(c.revision ? '🍽️' : c.emoji || '🍽️')}</i></span><span class="que"><small>${esc(c.comida)}${c.minutos ? ` · ${esc(c.minutos)} min` : ''}${rac ? ` · ${num(rac.kcal, 0)} kcal` : ''}${marcaMesa(c)}</small><strong>${esc(nombrePlato(c))}</strong>${c.cambio ? '<small class="marca">🔁 Cambiado por ti</small>' : ''}${queVerduras(c)}${avisoRevisar(c)}</span>`, dejar = c.revisar && !S.hist ? `<button class="otra deja" data-ok="${ix}">✓ Sin problema<span class="oculto"> con ${esc(c.plato)}</span></button>` : '', cambia = cambiable(c) ? `<button class="otra" data-entero="${ix}">🔄 ${c.revision ? 'Elegir otro' : 'Sustituir'}<span class="oculto"> ${esc(c.comida)}</span></button>` : '', acc = cambia || dejar || votable(c) ? `<span class="acciones">${dejar}${cambia}${botonesVoto(c, ix)}</span>` : '';
+    return (mas ? `<details data-m="${ix}" ${S.abierta === c.comida ? 'open' : ''}><summary>${cab}<span class="ver">${nutri() ? 'Ver' : 'Receta'}</span>${acc}</summary><div class="receta">${avisoCambio(c)}${panelMesa(c)}${listaSustituible(c, lista)}${repartoMesa(c)}${rac ? `<p class="mini-macros">${num(rac.p, 0)} g proteínas, ${num(rac.h, 0)} g hidratos, ${num(rac.g, 0)} g grasas</p>` : ''}${c.receta ? `<p>${esc(c.receta)}</p>${marcaMesa(c) && /\d/.test(c.receta) ? '<p class="aviso2">La receta está escrita para toda la casa: usa las cantidades de arriba.</p>' : ''}` : ''}${c.visto && !S.hist ? `<p class="visto">👌 Dijiste que sin problema. <button data-nook="${ix}">Avísame otra vez</button></p>` : ''}</div></details>` : `<div class="fila">${cab}${acc}</div>`) + suplesDe(diaN, c.comida);
+  }).join('') || '<p>Este día no tiene comidas.</p>'}${suplesSueltos(diaN, comidasDia, false)}`;
+  activarSustituir(sem.dias[S.dia]); activarVotos(sem.dias[S.dia]); activarVisto(sem.dias[S.dia]); activarSuples(); activarMesa(sem.dias[S.dia]);
   $$('#grande > details').forEach(d => d.ontoggle = () => { const n = sem.dias[S.dia][d.dataset.m].comida; if (d.open) S.abierta = n; else if (S.abierta === n) S.abierta = null; });
   g.classList.remove('entra'); void g.offsetWidth; if (mover) g.classList.add('entra');
   $$('.mini').forEach((b, i) => b.setAttribute('aria-pressed', i === S.dia));
@@ -290,7 +290,7 @@ function verCompra() {
   $('#vista').innerHTML = `${selectorSemana()}<h1 class="tit">Lista de la compra</h1>
   <div class="avance"><p id="cuantos"></p><div><span id="barra"></span></div></div>
   ${secciones.map(s => `<section class="grupo"><h2>${esc(s)}</h2>${sem.compra.filter(x => x.seccion === s).map(x =>
-    `<label class="item"><input type="checkbox" data-id="${esc(x.id)}" ${tachado(x) ? 'checked' : ''}><i>${esc(x.emoji || '🛒')}</i><span>${esc(x.producto)}${avisoProducto(x)}</span><small>${esc(x.cantidad)}</small></label>`).join('')}</section>`).join('')}${tarjetaPedir()}`;
+    `<label class="item"><input type="checkbox" data-id="${esc(x.id)}" ${tachado(x) ? 'checked' : ''}><i>${esc(x.emoji || '🛒')}</i><span>${esc(x.producto)}${llevaGenerico(x.producto)}${avisoProducto(x)}</span><small>${esc(x.cantidad)}</small></label>`).join('')}</section>`).join('')}${tarjetaPedir()}`;
   activarPedir();
   const contar = () => {
     const n = sem.compra.filter(tachado).length, t = sem.compra.length;
@@ -451,7 +451,8 @@ function verEntrenos() {
   const seg = S.d.seguimiento;
   if (!seg) { $('#vista').innerHTML = '<p class="cargando">Cargando tus entrenos…</p>'; return; }
   if (S.entreno) S.subE = 'registro'; // viene del botón del diario
-  const gim = S.d.gimnasio && typeof verRutina === 'function', cab = gim ? pestanasEntreno() : '';
+  const gim = S.d.gimnasio && typeof verRutina === 'function', cab = pestanasEntreno(), cross = hayCross();
+  if (S.subE === 'marcas' && hayMarcas()) return verMarcas();
   if (gim && S.subE === 'rutina') return verRutina();
   if (gim && S.subE === 'ejercicios') return verEjercicios();
   const elige = selectorPersona(), hoy = hoyISO(), lunes = lunesDe(hoy), acts = CONFIG.actividades || [], meta = CONFIG.metaEntreno || 150;
@@ -462,17 +463,20 @@ function verEntrenos() {
   <section class="semana"><p>Esta semana</p><p class="cifra"><b>${num(min, 0)}</b> min <small>de ${num(meta, 0)}</small></p>
   <div class="barra" role="progressbar" aria-label="Minutos de esta semana" aria-valuemin="0" aria-valuemax="${meta}" aria-valuenow="${Math.min(min, meta)}"><span style="width:${Math.min(100, 100 * min / meta)}%"></span></div>
   <p class="dato">${dato ? `<i>💡</i><span>${esc(dato)}.</span>` : '<i>👟</i><span>Apunta tu primer entreno y te cuento a qué equivale.</span>'}</p>${min >= meta ? '<p class="logro">🎉 Meta de la semana cumplida</p>' : ''}</section>
-  <button class="boton" id="abreEntreno" ${S.entreno ? 'hidden' : ''}>💪 Añadir entreno</button>
+  <div class="${cross ? 'dos anade' : ''}" id="botonesE" ${S.entreno || S.cross ? 'hidden' : ''}><button class="boton" id="abreEntreno">💪 Añadir<br>entreno</button>${cross ? '<button class="boton fuego" id="abreCross">🔥 CrossFit<br>e Hyrox</button>' : ''}</div>
+  ${S.cross && cross ? `<div class="grupo" id="cross"></div>${desplegableMarca()}` : ''}
   <form id="entreno" class="grupo" ${S.entreno ? '' : 'hidden'}><h2>¿Qué has hecho?</h2><div id="acts"></div>
   <label>Día<select name="fecha">${[0, 1, 2, 3, 4, 5, 6, 7].map(k => sumaDias(hoy, -k)).map(f => `<option value="${f}" ${f === S.entreno ? 'selected' : ''}>${cabecDia(f)}</option>`).join('')}</select></label>
   <div class="dos"><label>Minutos<input name="minutos" inputmode="numeric" maxlength="3" required></label><label>Esfuerzo (1 a 10)<input name="intensidad" inputmode="numeric" maxlength="2"></label></div><p class="calc" id="calc" aria-live="polite"></p><button class="boton">Guardar entreno</button><button type="button" class="boton claro" id="cierraEntreno">Cancelar</button></form>
-  <section class="grupo"><h2>Entrenos de esta semana</h2>${esta.map(x => `<div class="comi"><i>${esc(acts.find(a => a.nombre === x.tipo)?.emoji || '💪')}</i><span><b>${esc(x.sesion || x.tipo)}</b><small>${x.sesion || x.esp ? esc([x.sesion && x.tipo, x.esp].filter(Boolean).join(', ')) + '<br>' : ''}${cabecDia(x.fecha)}, ${esc(x.minutos)} min${x.kcal ? `, unas ${num(x.kcal, 0)} kcal` : ''}</small></span><button data-e="${esc(x.id)}" data-f="${esc(x.fecha)}" aria-label="Quitar ${esc(x.sesion || x.tipo)}">✕</button></div>`).join('') || '<p>Todavía ninguno.</p>'}${nutri() && yo().get && esta.length ? '<p class="peq">Tu objetivo diario ya cuenta con tus entrenos: no hace falta comer más por ellos.</p>' : ''}</section>
+  <section class="grupo"><h2>Entrenos de esta semana</h2>${esta.map(x => `<div class="comi"><i>${esc(EMOJI_DISC[x.tipo] || acts.find(a => a.nombre === x.tipo)?.emoji || '💪')}</i><span><b>${esc(x.sesion || x.tipo)}</b><small>${x.sesion || x.esp ? esc([x.sesion && x.tipo, x.esp].filter(Boolean).join(', ')) + '<br>' : ''}${cabecDia(x.fecha)}, ${esc(x.minutos)} min${x.kcal ? `, unas ${num(x.kcal, 0)} kcal` : ''}</small></span><button data-e="${esc(x.id)}" data-f="${esc(x.fecha)}" aria-label="Quitar ${esc(x.sesion || x.tipo)}">✕</button></div>${detalleCross(x)}`).join('') || '<p>Todavía ninguno.</p>'}${nutri() && yo().get && esta.length ? '<p class="peq">Tu objetivo diario ya cuenta con tus entrenos: no hace falta comer más por ellos.</p>' : ''}</section>
   ${antes.some(x => x.m) ? `<section class="grupo"><h2>Semanas anteriores</h2><div class="barras">${antes.map(x => `<p><b>${num(x.m, 0)}</b><span style="height:${Math.round(90 * x.m / top)}px"></span><small>${fechaTxt(x.l)}</small></p>`).join('')}</div><p>Minutos por semana, desde cada lunes.</p></section>` : ''}`;
-  if (gim) activarPestanasEntreno();
+  activarPestanasEntreno();
+  if (S.cross && cross) { pintarCross(); activarDesplegable(() => S.cross.d); }
+  if (cross) $('#abreCross').onclick = abrirCross;
   activarPersonas(verEntrenos);
-  const elegido = elegirActividad($('#acts'), () => calcula()), f0 = $('#entreno'), calcula = () => $('#calc').textContent = kcalTxt(elegido.esp?.met, f0.minutos.value);
+  const elegido = elegirActividad($('#acts'), () => { if (cross && /crossfit/i.test(elegido.act?.nombre || '')) return abrirCross(); calcula(); }), f0 = $('#entreno'), calcula = () => $('#calc').textContent = kcalTxt(elegido.esp?.met, f0.minutos.value);
   f0.minutos.oninput = calcula;
-  const abrir = v => { S.entreno = v; $('#entreno').hidden = !v; $('#abreEntreno').hidden = !!v; if (v) $('#entreno').scrollIntoView({block: 'start'}); };
+  const abrir = v => { S.entreno = v; $('#entreno').hidden = !v; $('#botonesE').hidden = !!v; if (v) $('#entreno').scrollIntoView({block: 'start'}); };
   $('#abreEntreno').onclick = () => abrir(hoy);
   $('#cierraEntreno').onclick = () => abrir(null);
   if (S.entreno) setTimeout(() => $('#entreno')?.scrollIntoView({block: 'start'}));
@@ -643,7 +647,7 @@ async function asistente(previa, empieza = 0) {
       ${esNutri() ? `<label>Objetivo<select name="objetivo" required><option value="">Elige</option>${[...new Set([...(CONFIG.objetivos || OBJETIVOS), p.objetivo])].filter(Boolean).map(o => `<option ${p.objetivo === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
       <label>Actividad<select name="actividad" required><option value="">Elige</option>${Object.keys(ACTIVIDAD).map(o => `<option value="${o}" ${p.actividad === o ? 'selected' : ''}>${o.replace('Actividad ', '').replace(/^./, x => x.toUpperCase())}: ${ACTIVIDAD[o]}</option>`).join('')}</select></label>` : ''}
       <p class="rotulo">Alergias</p><div class="chips">${ALERGIAS.map(a => chip(a, mias.includes(a), 'alergia') + a + '</button>').join('')}</div>
-      <label>Otras alergias<input name="otras" maxlength="100" placeholder="Kiwi, fresas" value="${esc(mias.filter(a => !ALERGIAS.includes(a)).join(', '))}"></label><div class="vetoA" aria-live="polite"></div>${esNutri() ? `<label>Suplementos que tomas<input name="suplementos" maxlength="200" placeholder="Creatina, vitamina D" value="${esc(p.suplementos)}"></label><label>¿Algo de salud que deba saber?<input name="salud" maxlength="300" placeholder="Embarazo, lactancia, medicación, una enfermedad" value="${esc(p.salud)}"></label><div class="chips"><button type="button" class="chip alergia ciclo" data-v="" aria-pressed="${p.ciclo === 'Sí'}">Quiero apuntar mi ciclo menstrual</button></div>` : ''}${uno() ? '' : `<button type="button" class="quita" data-q="${i}">✕ Quitar a ${p.nombre ? esc(p.nombre) : 'esta persona'}</button>`}</fieldset>`; }).join('')}${esNutri() && uno() ? '<button type="button" class="boton claro" id="otraP">+ Añadir a otra persona</button>' : ''}`],
+      <label>Otras alergias<input name="otras" maxlength="100" placeholder="Kiwi, fresas" value="${esc(mias.filter(a => !ALERGIAS.includes(a)).join(', '))}"></label><div class="vetoA" aria-live="polite"></div>${previa ? '' : `<label>Suplementos que ${sois('tomas', 'toma')} (opcional)<input name="suplementos" maxlength="200" placeholder="Creatina, vitamina D" value="${esc(p.suplementos)}"></label>`}${esNutri() ? `<label>¿Algo de salud que deba saber?<input name="salud" maxlength="300" placeholder="Embarazo, lactancia, medicación, una enfermedad" value="${esc(p.salud)}"></label><div class="chips"><button type="button" class="chip alergia ciclo" data-v="" aria-pressed="${p.ciclo === 'Sí'}">Quiero apuntar mi ciclo menstrual</button></div>` : ''}${uno() ? '' : `<button type="button" class="quita" data-q="${i}">✕ Quitar a ${p.nombre ? esc(p.nombre) : 'esta persona'}</button>`}</fieldset>`; }).join('')}${esNutri() && uno() ? '<button type="button" class="boton claro" id="otraP">+ Añadir a otra persona</button>' : ''}`],
     [() => sois('¿Qué sueles comer?', '¿Qué soléis comer?'), () => {
       const comidas = [...new Set(CONFIG.platos.map(p => p.comida))], propios = c.platos.filter(x => !CONFIG.platos.some(p => p.plato === x));
       return `<p>Toca ${sois('tus', 'vuestros')} platos de siempre. <b id="van"></b></p><div class="dos anade"><label>Añade otro<input id="otro" maxlength="60" placeholder="Croquetas de la abuela"></label><button type="button" class="boton" id="mete">Añadir</button></div>
@@ -657,7 +661,7 @@ async function asistente(previa, empieza = 0) {
     if (paso === 0) ['nombre', 'whatsapp', 'supermercado', 'email'].forEach(k => c[k] = f[k].value.trim()), c.web = f.web.value;
     if (paso === 1) c.personas = [...f.querySelectorAll('fieldset')].map(s => {
       const v = n => s.querySelector(`[name=${n}]`)?.value.trim() ?? '', antes = c.personas[s.dataset.i] || {};
-      return {...antes, nombre: uno() ? v('nombre') || c.nombre.split(' ')[0] : v('nombre'), altura: v('altura'), ...(esNutri() ? {objetivo: v('objetivo'), actividad: v('actividad'), suplementos: v('suplementos'), salud: v('salud'), ciclo: s.querySelector('.ciclo').getAttribute('aria-pressed') === 'true' ? 'Sí' : ''} : {}), edad: v('edad'), peso: v('peso').replace(',', '.'), genero: v('genero'), alergias: [...[...s.querySelectorAll('.alergia:not(.ciclo)[aria-pressed=true]')].map(b => b.dataset.v), v('otras')].filter(Boolean).join(', ')};
+      return {...antes, nombre: uno() ? v('nombre') || c.nombre.split(' ')[0] : v('nombre'), altura: v('altura'), ...(previa ? {} : {suplementos: v('suplementos')}), ...(esNutri() ? {objetivo: v('objetivo'), actividad: v('actividad'), salud: v('salud'), ciclo: s.querySelector('.ciclo').getAttribute('aria-pressed') === 'true' ? 'Sí' : ''} : {}), edad: v('edad'), peso: v('peso').replace(',', '.'), genero: v('genero'), alergias: [...[...s.querySelectorAll('.alergia:not(.ciclo)[aria-pressed=true]')].map(b => b.dataset.v), v('otras')].filter(Boolean).join(', ')};
     });
     if (paso === 3) c.no_comen = f.no_comen.value.trim();
   };
@@ -673,8 +677,8 @@ async function asistente(previa, empieza = 0) {
   };
   function vetosAlta() { // al momento, qué queda bloqueado con lo que acaba de poner
     if (app.className !== 'alta' || !$('#asis')) return;
-    if (paso === 1) $$('#asis fieldset').forEach(s => { s.querySelector('.vetoA').innerHTML = estadoVeto([...[...s.querySelectorAll('.alergia:not(.ciclo)[aria-pressed=true]')].map(b => b.dataset.v), s.querySelector('[name=otras]').value].filter(Boolean).join(', '), true); });
-    if (paso === 3) $('#asis .vetoA').innerHTML = estadoVeto($('#asis').no_comen.value, false);
+    if (paso === 1) $$('#asis fieldset').forEach(s => { if (s.querySelector('[name=otras]')) s.querySelector('.vetoA').innerHTML = estadoVeto([...[...s.querySelectorAll('.alergia:not(.ciclo)[aria-pressed=true]')].map(b => b.dataset.v), s.querySelector('[name=otras]').value].filter(Boolean).join(', '), true); });
+    if (paso === 3 && $('#asis').no_comen) $('#asis .vetoA').innerHTML = estadoVeto($('#asis').no_comen.value, false);
   }
   function dibujar() {
     app.className = 'alta';
@@ -691,12 +695,12 @@ async function asistente(previa, empieza = 0) {
       recoger();
       conBoton(e.target.querySelector('.boton'), async () => {
         const {web, ...casa} = c, r = await pedir({a: previa ? 'casa' : 'alta', tipo: plan, casa, web});
-        if (previa) { if (c.personas.length !== previa.personas.length || c.personas.some((p, i) => p.n !== previa.personas[i].n)) { S.persona = '1'; S.borr = {}; if (S.ses) { S.ses = null; guardarBorrador(); } } recibir(r); pintar(); miCasa(); const quitados = S.d.semanas.some(x => x.dias.flat().some(m => m.revision)); toast(quitados ? `Guardado. Hay comidas que ya no encajan con ${sois('lo que comes', 'lo que coméis')}: elige otras en tu menú.` : 'Guardado y aplicado a tus menús.', true); } else { altaGuardada.poner(null); gracias(); }
+        if (previa) { if (c.personas.length !== previa.personas.length || c.personas.some((p, i) => p.n !== previa.personas[i].n)) { S.persona = '1'; S.borr = {}; if (S.ses) { S.ses = null; guardarBorrador(); } } recibir(r); pintar(); miCasa(); const quitados = S.d.semanas.some(x => x.dias.flat().some(m => m.revision || m.revisar)); toast(quitados ? `Guardado. Hay comidas que ya no encajan con ${sois('lo que comes', 'lo que coméis')}: elige otras en tu menú.` : 'Guardado y aplicado a tus menús.', true); } else { altaGuardada.poner(null); gracias(); }
       });
     };
     $$('.alergia').forEach(b => b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); vetosAlta(); });
-    let vT; $('#asis').oninput = () => { clearTimeout(vT); vT = setTimeout(() => { vetosAlta(); apunta(); }, 350); };
-    $('#asis').onclick = () => setTimeout(apunta);
+    const este = $('#asis'), sigue = () => este.isConnected; let vT; este.oninput = () => { clearTimeout(vT); vT = setTimeout(() => { if (sigue()) { vetosAlta(); apunta(); } }, 350); };
+    este.onclick = () => setTimeout(() => { if (sigue()) apunta(); });
     vetosAlta();
     if (paso === 0) $$('#supers .chip').forEach(b => b.onclick = () => { $('[name=supermercado]').value = b.dataset.v; $$('#supers .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); });
     $$('[data-plan]').forEach(b => b.onclick = () => {
@@ -751,7 +755,7 @@ async function refrescar() {
     if (antes !== S.d.semanas.map(s => s.lunes).join() || S.ultimo) irAHoy();
     S.ultimo = false;
     // No se repinta si la persona está escribiendo, leyendo una receta o en otra pantalla
-    if (app.className === 'dentro' && !document.querySelector('dialog[open]') && !S.hist && !$('.lista') && !['diario', 'progreso', 'avisos'].includes(S.vista) && !S.entreno && !(S.vista === 'entrenos' && (S.ses || S.ejer || $('#cierraS'))) && $('nav [aria-current]') && !$('details[open]') && !$('#vista form :focus') && ![...$$('#nuevo input,#nuevo textarea,#gusto input')].some(x => x.value)) pintar();
+    if (app.className === 'dentro' && !document.querySelector('dialog[open]') && !S.hist && !$('.lista') && !['diario', 'progreso', 'avisos'].includes(S.vista) && !S.entreno && !(S.vista === 'entrenos' && (S.ses || S.ejer || S.cross || S.marcaF || S.marcaV || $('#cierraS'))) && $('nav [aria-current]') && !$('details[open]') && !$('#vista form :focus') && ![...$$('#nuevo input,#nuevo textarea,#gusto input')].some(x => x.value)) pintar();
   } catch { /* se queda lo último guardado */ } finally { setTimeout(() => refrescando = false, 15000); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.cargado > 6e4) refrescar(); });
