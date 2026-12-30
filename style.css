@@ -3,7 +3,8 @@
 [data-tema=oscuro]{--fondo:#17101b;--tinta:#f4ecf6;--hoja:#86dba6;--tomate:#ff9073;--menta:#21402f;--tarjeta:#271b2e;--panel:#3a2347;--btn:#65407a;--verde:#2b7a4f;--rojo:#b9401f;--raya:#ffffff24;--raya2:#ffffff4d;--suave:#cbbad1;color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--fondo);color:var(--tinta);font:17px/1.45 'Bricolage Grotesque',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:1.0625rem/1.45 'Bricolage Grotesque',system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 body:has(.entrada){background:var(--panel)}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -76,14 +77,13 @@ summary::-webkit-details-marker{display:none}
 .receta ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
 .receta li{background:var(--menta);border-radius:99px;padding:3px 12px}
 .receta p{margin:12px 0 0}
-@media (max-width:375px){.fila,summary{gap:10px}.plato{width:58px;height:58px;font-size:1.9rem}.que strong{font-size:1.15rem}.ver{padding:5px 9px;font-size:.8rem}}
 
 /* Semana en miniatura */
 .titulillo{font-size:1.25rem;font-weight:800;margin:20px 4px 8px}
 .titulillo small{font-weight:400;display:inline-block}
 .tira{position:relative;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -16px;padding:4px 16px 14px;scrollbar-width:none}
 .tira::-webkit-scrollbar{display:none}
-.mini{flex:none;width:118px;scroll-snap-align:center;text-align:left;border:0;border-radius:20px;background:var(--tarjeta);padding:10px 12px;display:flex;flex-direction:column;gap:3px;position:relative}
+.mini{flex:none;width:7.4rem;scroll-snap-align:center;text-align:left;border:0;border-radius:20px;background:var(--tarjeta);padding:10px 12px;display:flex;flex-direction:column;gap:3px;position:relative}
 .mini[aria-pressed=true]{background:var(--limon);color:var(--oscuro)}
 .mini b{font-size:1.05rem;line-height:1.2}
 .num{position:absolute;right:12px;top:10px;font-weight:800;color:var(--tomate);line-height:1.3}
@@ -232,8 +232,6 @@ th:first-child,td:first-child{text-align:left}
 /* Entrenos, recordatorios y avisos */
 nav:has(:nth-child(5)) button{font-size:.72rem;padding-inline:1px}
 nav:has(:nth-child(6)) button{flex:1 1 0;font-size:.68rem;letter-spacing:-.01em}
-.dentro header #campana{width:44px;padding:0;font-size:1.2rem}
-@media (max-width:375px){.dentro header{gap:7px}.dentro header p{font-size:1.05rem}.dentro header #micasa{padding:0 10px;font-size:.9rem}}
 .personas{overflow-x:auto}
 .personas button{flex:1 0 auto;padding:0 12px}
 .pide{display:flex;align-items:center;gap:12px;width:100%;margin-top:18px;padding:14px 16px;border:0;border-radius:22px;background:var(--limon);text-align:left;line-height:1.25;color:var(--oscuro)}
@@ -345,10 +343,9 @@ nav:has(:nth-child(6)) button{flex:1 1 0;font-size:.68rem;letter-spacing:-.01em}
 #toast.ver{opacity:1;transform:none}
 /* Sustituir, ayuda, novedades y modo oscuro */
 .dentro{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
-.dentro header #luz{width:44px;padding:0;font-size:1.2rem}
-.dentro header{gap:7px}
+.dentro header :is(#opciones,#ayudar){flex:none;width:46px;height:46px;padding:0;font-size:1.4rem}
 .entrada{position:relative}
-.entrada #luz{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:50%;background:#ffffff26;font-size:1.3rem}
+.entrada #opciones{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));width:48px;height:48px;border:0;border-radius:50%;background:#ffffff26;font-size:1.3rem}
 .receta .partes{display:block}
 .receta .partes li{display:flex;align-items:center;gap:10px;min-height:52px;padding:5px 0;border-radius:0;background:none;line-height:1.25}
 .receta .partes li+li{border-top:1px solid var(--raya)}
@@ -406,3 +403,65 @@ body:has(#descanso:not([hidden])) #bot{bottom:calc(166px + env(safe-area-inset-b
 .ver2 small{font-weight:400;margin-left:4px}
 .aldia{display:block;width:100%;min-height:44px;margin-bottom:10px;padding:6px 14px;border:0;border-radius:16px;background:var(--menta);text-align:left;font-size:.95rem;line-height:1.3}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Sustituir: un botón en cada comida y cada alimento se toca */
+.otra{position:relative;display:inline-block;min-height:44px;margin-top:8px;padding:0 16px;border:0;border-radius:99px;background:var(--limon);color:var(--oscuro);font-weight:800;font-size:.95rem;white-space:nowrap}
+.oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+legend~.dos{clear:both}
+.toca{margin:4px 0 6px;font-size:.95rem;opacity:.8}
+.receta .partes li{padding:0}
+.partes li>span{padding:12px 0}
+.receta .partes button{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:5px 0;border-radius:0;background:none;text-align:left;font:inherit;white-space:normal}
+.partes button i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--menta);font-style:normal}
+.buscando{padding:24px 0;text-align:center}
+
+/* 3.4 */
+.quita{display:block;margin:16px 0 0;padding:10px 0;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+#faltan{margin:0 0 16px}
+
+/* 3.5 · Tamaños: casi todo se mide en rem, así que basta con cambiar la letra base */
+[data-tam=peq]{font-size:87.5%}[data-tam=grande]{font-size:112.5%}[data-tam=max]{font-size:127%}
+@media (max-width:430px){
+  :root{font-size:94%}[data-tam=peq]{font-size:84%}[data-tam=grande]{font-size:106%}[data-tam=max]{font-size:120%}
+  .dentro{padding-left:12px;padding-right:12px}
+  .dentro header{padding-bottom:8px}
+  .tira{margin:0 -12px;padding-left:12px;padding-right:12px}
+  #nuevo .chips{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}
+  #grande{border-radius:24px;padding:16px 14px 8px}
+  #grande h1{font-size:1.9rem;padding-bottom:4px}
+  .plato{width:3.6rem;height:3.6rem;font-size:1.95rem;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 6px #d5efd9}
+  .que strong{font-size:1.15rem}.que small{font-size:.85rem}.ver{padding:5px 10px;font-size:.8rem}
+  .tit{font-size:1.8rem}.alta h1{font-size:2rem;margin-top:14px}.contador b{font-size:2.8rem}.contador button{width:52px;height:52px}
+  .cifra b{font-size:2.4rem}.macros .kcal b{font-size:2.1rem}.datos b{font-size:1.45rem}.sesion h2,.oferta h2{font-size:1.6rem}
+  .boton{padding:14px}.vacio{padding:9vh 16px}
+}
+input:not([type=checkbox]),select,textarea{font-size:max(16px,1em)} /* con menos de 16 px, el iPhone amplía la pantalla al escribir */
+nav button,nav:has(:nth-child(5)) button{font-size:min(.76rem,3vw)}
+nav:has(:nth-child(6)) button{font-size:min(.7rem,2.85vw)}
+nav i{font-size:1.45rem}
+.dentro header p{overflow:hidden}
+.semanas button{min-width:0;padding-inline:4px}
+summary,.fila{flex-wrap:wrap}
+.plega summary,.mas summary{flex-wrap:nowrap}
+.que{flex:1 1 0}
+.acciones{flex:0 0 100%;display:flex;align-items:center;gap:8px;margin:-2px 0 4px}
+.acciones .otra{margin:0}
+.votos{display:flex;gap:8px;margin-left:auto}
+.voto{width:46px;height:44px;padding:0;border:2px solid #ffffff3d;border-radius:14px;background:#ffffff14;font-size:1.25rem;line-height:1}
+.voto[data-voto=si][aria-pressed=true]{background:#2f8f5d;border-color:#fff}
+.voto[data-voto=no][aria-pressed=true]{background:#c23a1b;border-color:#fff}
+.tamanos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.dosop{grid-template-columns:1fr 1fr}
+.tamanos button{min-width:0;min-height:52px;padding:8px 2px;border:3px solid transparent;border-radius:16px;background:var(--tarjeta);font-weight:800;font-size:min(.9rem,3.6vw);line-height:1.2}
+.tamanos b{display:block;font-size:22px;line-height:32px}
+[data-tam=peq]>b{font-size:15px}[data-tam=grande]>b{font-size:27px}[data-tam=max]>b{font-size:32px}
+.tamanos [aria-pressed=true]{border-color:var(--hoja);background:var(--menta)}
+.tamanos button[data-tam]{font-size:min(14px,3.6vw)}
+.filas{margin-top:18px;border-radius:20px;background:var(--tarjeta);overflow:hidden}
+.opcion{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:8px 16px;border:0;background:none;text-align:left;line-height:1.25}
+.opcion+.opcion{border-top:1px solid var(--raya)}
+.opcion i{font-size:1.6rem;line-height:1}.opcion span{flex:1;min-width:0;font-size:.95rem}.opcion b{display:block;font-size:1.1rem}
+#ventana .opcion em{color:inherit;font-size:1.6rem;line-height:1}
+.sub button{font-size:min(1em,4.4vw)}
+body:has(.dentro) #bot{display:none} /* dentro, la ayuda está arriba y no tapa nada */
+.dentro{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+.dentro header p{font-size:min(1.25rem,5.2vw)}
