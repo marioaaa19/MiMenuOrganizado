@@ -401,7 +401,6 @@ body:has(#descanso:not([hidden])) #bot{bottom:calc(166px + env(safe-area-inset-b
 .noved li+li{border-top:1px solid var(--raya)}
 .ver2{margin:0;font-weight:800}
 .ver2 small{font-weight:400;margin-left:4px}
-.aldia{display:block;width:100%;min-height:44px;margin-bottom:10px;padding:6px 14px;border:0;border-radius:16px;background:var(--menta);text-align:left;font-size:.95rem;line-height:1.3}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 /* Sustituir: un botón en cada comida y cada alimento se toca */
 .otra{position:relative;display:inline-block;min-height:44px;margin-top:8px;padding:0 16px;border:0;border-radius:99px;background:var(--limon);color:var(--oscuro);font-weight:800;font-size:.95rem;white-space:nowrap}
@@ -465,3 +464,19 @@ summary,.fila{flex-wrap:wrap}
 body:has(.dentro) #bot{display:none} /* dentro, la ayuda está arriba y no tapa nada */
 .dentro{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
 .dentro header p{font-size:min(1.25rem,5.2vw)}
+
+/* ¿Quién come? */
+.mesa{margin:0 0 14px;padding:0 0 12px;border-bottom:2px solid var(--raya)}
+.mesa h3{margin:0;font-size:1.05rem}
+.mesa .chips{margin:8px 0;gap:6px}
+.mesa .rotulo{margin:0 0 4px;font-size:.95rem}
+.mesa .chip{padding:6px 12px;font-size:.95rem;background:none;border-color:var(--raya2);opacity:.75}
+.mesa .chip[aria-pressed=true]{background:var(--verde);border-color:var(--verde);opacity:1}
+.invitados{display:flex;flex-wrap:wrap;gap:8px}
+.invita{flex:1;justify-content:space-between;white-space:nowrap;display:inline-flex;align-items:center;border-radius:99px;background:var(--menta);font-weight:800;font-size:.95rem}
+.invita button{flex:none;width:40px;height:44px;border:0;border-radius:50%;background:none;font-size:1.3rem;font-weight:800}
+.invita button:disabled{opacity:.3}
+.receta .aviso2{margin:10px 0 0;font-size:.95rem;line-height:1.35}
+.aviso2 button{min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-weight:800;text-decoration:underline}
+.reparto summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer;color:var(--hoja)}
+.reparto p{margin:0 0 8px;line-height:1.35}.reparto p b{display:block}.reparto small{display:block;opacity:.8}
