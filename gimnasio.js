@@ -37,7 +37,29 @@ const FIGURAS = {
   'Elevación de piernas': {a: {s: [56, 27], c: [56, 55], m: [[58, -2]], p: [[56, 94]]}, b: {s: [56, 27], c: [54, 55], m: [[58, -2]], p: [[93, 47]]}, linea: [[30, -3, 90, -3]], te: [4, -5]},
   'Bird dog': {a: {s: [76, 62], c: [48, 62], m: [[77, 91], [77, 91]], p: [[30, 90], [30, 90]]}, b: {s: [76, 62], c: [48, 62], m: [[77, 91], [105, 56]], p: [[30, 90], [9, 58]]}, te: [-7, 1]},
   'Paseo': {a: {s: [60, 27], c: [60, 55], m: [[55, 56], [65, 56]], p: [[76, 90], [44, 88]]}, b: {s: [60, 25], c: [60, 53], m: [[62, 54], [58, 54]], p: [[59, 92], [54, 82]]}, peso: 'pesa'},
-  'Escaladores': {a: {s: [80, 63], c: [54, 70], m: [[82, 92]], p: [[17, 86], [66, 84]]}, b: {s: [80, 63], c: [54, 70], m: [[82, 92]], p: [[60, 84], [17, 86]]}, te: [2, 6]}
+  'Escaladores': {a: {s: [80, 63], c: [54, 70], m: [[82, 92]], p: [[17, 86], [66, 84]]}, b: {s: [80, 63], c: [54, 70], m: [[82, 92]], p: [[60, 84], [17, 86]]}, te: [2, 6]},
+  // CrossFit e Hyrox
+  'Arrancada': {a: {s: [68, 48], c: [46, 66], m: [[68, 77]], p: [[60, 92]]}, b: {s: [60, 30], c: [58, 58], m: [[62, 1]], p: [[60, 92]]}, peso: 'disco'},
+  'Cargada': {a: {s: [68, 48], c: [46, 66], m: [[68, 77]], p: [[60, 92]]}, b: {s: [60, 28], c: [58, 56], m: [[69, 32]], p: [[60, 92]]}, peso: 'disco'},
+  'Dos tiempos': {a: {s: [60, 28], c: [58, 56], m: [[69, 32]], p: [[60, 92]]}, b: {s: [60, 28], c: [60, 56], m: [[62, 0]], p: [[78, 92], [38, 90]]}, peso: 'disco', cod: 1},
+  'Sentadilla frontal': {a: {s: [60, 26], c: [58, 54], m: [[69, 31]], p: [[60, 92]]}, b: {s: [60, 50], c: [47, 75], m: [[69, 54]], p: [[60, 92]]}, peso: 'disco'},
+  'Sentadilla overhead': {a: {s: [60, 27], c: [59, 55], m: [[62, -1]], p: [[60, 92]]}, b: {s: [62, 49], c: [47, 73], m: [[62, 20]], p: [[60, 92]]}, peso: 'disco', cod: 1},
+  'Thruster': {a: {s: [60, 50], c: [47, 75], m: [[69, 54]], p: [[60, 92]]}, b: {s: [60, 28], c: [60, 56], m: [[62, 0]], p: [[60, 92]]}, peso: 'disco'},
+  'Balón a la pared': {a: {s: [50, 50], c: [37, 75], m: [[61, 54]], p: [[50, 92]]}, b: {s: [50, 28], c: [50, 56], m: [[60, 1]], p: [[50, 92]]}, peso: 'disco', linea: [[88, -10, 88, 92]]},
+  'Salto al cajón': {a: {s: [42, 48], c: [24, 68], m: [[26, 66]], p: [[36, 92]]}, b: {s: [82, 10], c: [80, 37], m: [[84, 38]], p: [[80, 74]]}, caja: [62, 78, 44, 16]},
+  'Burpee': {a: {s: [82, 80], c: [55, 82], m: [[84, 92]], p: [[19, 86]]}, b: {s: [60, 20], c: [58, 48], m: [[64, -9]], p: [[58, 85]]}, te: [6, 4]},
+  'Pino': {a: {s: [58, 62], c: [60, 34], m: [[58, 92]], p: [[64, -4]]}, b: {s: [58, 73], c: [60, 45], m: [[66, 92]], p: [[64, 7]]}, linea: [[72, -12, 72, 93]], te: [2, -7], cod: -1},
+  'Pies a la barra': {a: {s: [54, 27], c: [54, 55], m: [[58, -2]], p: [[52, 93]]}, b: {s: [46, 28], c: [54, 54], m: [[58, -2]], p: [[64, 17]]}, linea: [[30, -3, 90, -3]], te: [4, -6]},
+  'Muscle-up': {a: {s: [58, 60], c: [56, 86], m: [[62, 33]], p: [[26, 90]]}, b: {s: [64, 7], c: [57, 34], m: [[62, 34]], p: [[50, 70]]}, linea: [[34, 32, 92, 32]], te: [-5, 5]},
+  'Cuerda': {a: {s: [54, 44], c: [50, 71], m: [[66, 18], [66, 30]], p: [[66, 88]]}, b: {s: [54, 22], c: [48, 47], m: [[66, -4], [66, 8]], p: [[66, 62]]}, linea: [[66, -14, 66, 93]], te: [4, 4]},
+  'Pistol': {a: {s: [56, 27], c: [54, 55], m: [[80, 34]], p: [[56, 92], [66, 90]]}, b: {s: [58, 52], c: [42, 74], m: [[86, 50]], p: [[56, 92], [80, 78]]}},
+  'Comba': {frente: 1, a: {s: [60, 28], c: [60, 56], m: [[42, 52], [78, 52]], p: [[55, 92], [65, 92]]}, b: {s: [60, 20], c: [60, 48], m: [[42, 44], [78, 44]], p: [[55, 85], [65, 85]]}, cable: [[52, 94], [68, 94]]},
+  'Carrera': {a: {s: [63, 26], c: [58, 53], m: [[76, 42], [46, 44]], p: [[78, 84], [34, 74]]}, b: {s: [63, 24], c: [58, 51], m: [[48, 44], [76, 40]], p: [[36, 76], [76, 86]]}},
+  'Remo en máquina': {a: {s: [54, 44], c: [52, 72], m: [[82, 52]], p: [[84, 76]]}, b: {s: [28, 48], c: [38, 73], m: [[46, 58]], p: [[76, 76]]}, cable: [[114, 54]], linea: [[22, 80, 112, 80], [26, 80, 26, 92], [108, 80, 108, 92]], te: [3, -7], barra: 1},
+  'Esquí en máquina': {a: {s: [54, 27], c: [50, 55], m: [[72, 6]], p: [[50, 92]]}, b: {s: [62, 48], c: [42, 63], m: [[50, 72]], p: [[50, 92]]}, cable: [[92, -8]], linea: [[94, -10, 94, 92]], barra: 1},
+  'Bici': {a: {s: [54, 26], c: [40, 51], m: [[80, 36]], p: [[60, 84], [54, 70]]}, b: {s: [54, 26], c: [40, 51], m: [[78, 40]], p: [[54, 70], [60, 84]]}, linea: [[40, 57, 48, 88], [30, 90, 96, 90], [84, 34, 90, 88], [32, 56, 48, 56]]},
+  'Trineo': {a: {s: [62, 48], c: [38, 62], m: [[88, 50]], p: [[14, 90], [44, 92]]}, b: {s: [62, 48], c: [38, 62], m: [[88, 50]], p: [[42, 92], [16, 89]]}, caja: [84, 74, 32, 18], linea: [[90, 40, 90, 76]]},
+  'Arrastre': {a: {s: [44, 38], c: [32, 63], m: [[72, 46]], p: [[46, 92], [30, 92]]}, b: {s: [34, 36], c: [30, 64], m: [[50, 54]], p: [[46, 92], [30, 92]]}, cable: [[96, 72]], caja: [92, 72, 24, 20], barra: 1}
 };
 // Codo o rodilla a partir de los dos extremos. lado: hacia dónde dobla
 function doblar(a, b, l, lado) {
@@ -74,7 +96,7 @@ function figura(mov, mover) {
 const quieto = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 // ---------- Pantallas ----------
-const SUBS = [['rutina', 'Mi rutina'], ['registro', 'Registro'], ['ejercicios', 'Ejercicios']];
+const SUBS = [['registro', 'Registro'], ['marcas', 'Marcas'], ['rutina', 'Rutina'], ['ejercicios', 'Ejercicios']];
 const rutinaMia = () => (S.d.rutinas || []).find(r => r.n === S.persona);
 const ejercicio = n => (S.d.ejercicios || []).find(e => e.nombre === n) || {nombre: n, como: '', evita: '', material: '', mov: ''};
 const diaSemana = iso => (fechaDe(iso, 0).getUTCDay() + 6) % 7 + 1;
@@ -94,11 +116,12 @@ function sesionAbierta() {
 function guardarBorrador() { guardado.poner('sesion', S.ses); }
 
 function pestanasEntreno() {
-  if (!S.d.gimnasio) return '';
-  if (!S.subE) S.subE = rutinaMia() ? 'rutina' : 'registro';
-  return `<div class="semanas tres">${SUBS.map(([k, t]) => `<button data-se="${k}" aria-pressed="${S.subE === k}">${t}</button>`).join('')}</div>`;
+  const l = SUBS.filter(([k]) => k === 'registro' || (k === 'marcas' ? hayMarcas() : S.d.gimnasio));
+  if (l.length < 2) return '';
+  if (!l.some(x => x[0] === S.subE)) S.subE = rutinaMia() ? 'rutina' : 'registro';
+  return `<div class="semanas tres">${l.map(([k, t]) => `<button data-se="${k}" aria-pressed="${S.subE === k}">${t}</button>`).join('')}</div>`;
 }
-function activarPestanasEntreno() { $$('[data-se]').forEach(b => b.onclick = () => { S.subE = b.dataset.se; S.ejer = null; verEntrenos(); scrollTo(0, 0); }); }
+function activarPestanasEntreno() { $$('[data-se]').forEach(b => b.onclick = () => { S.subE = b.dataset.se; S.ejer = S.marcaV = null; S.marcaF = false; verEntrenos(); scrollTo(0, 0); }); }
 
 function verRutina() {
   const cab = pestanasEntreno() + selectorPersona(), g = S.d.gimnasio, fin = () => { activarPestanasEntreno(); activarPersonas(verEntrenos); };
@@ -114,8 +137,9 @@ function verRutina() {
   <div class="plan">${DIAS.map((n, i) => { const d = r.dias.find(x => x.dia === i + 1); return `<button data-di="${i + 1}" class="${d ? 'toca' : ''}" aria-pressed="${S.diaE === i + 1}" aria-label="${n}: ${esc(d ? d.sesion : 'descanso')}${listos.has(i + 1) ? ', hecho' : ''}${i + 1 === hoyN ? ', hoy' : ''}"><b>${i + 1 === hoyN ? 'Hoy' : n.slice(0, 3)}</b><i>${listos.has(i + 1) ? '✅' : d ? '🏋️' : '😴'}</i></button>`; }).join('')}</div>
   <p class="cuenta">Esta semana: ${listos.size} de ${r.dias.length} entrenos</p>
   ${dia ? sesionHTML(dia, ses) : `<section class="semana descanso"><i>😴</i><h2>${S.diaE === hoyN ? 'Hoy descansas' : DIAS[S.diaE - 1] + ', descanso'}</h2><p>El músculo también se construye descansando.</p></section>`}
+  ${desplegableMarca()}
   ${r.nota ? `<p class="nota"><b>Nota para ti</b>${esc(r.nota)}</p>` : ''}`;
-  fin();
+  fin(); activarDesplegable('Gimnasio');
   $$('[data-di]').forEach(b => b.onclick = () => { S.diaE = Number(b.dataset.di); verEntrenos(); });
   if (dia) activarSesion(dia);
 }
