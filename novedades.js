@@ -3,6 +3,12 @@
 // Solo lo que el cliente ve o puede usar. NUNCA temas internos: cómo se tratan los datos o las alergias, de dónde salen los valores, etc.
 // Para que una línea salga solo en un plan: {t: 'texto', plan: 'Nutricion'} o {t: 'texto', plan: 'Organizacion'}
 window.NOVEDADES = [
+  {v: '3.9', fecha: '30 de diciembre de 2026',
+    nuevo: ['💊 Mis suplementos: apunta lo que tomas y saldrá en tu menú de cada día, en su momento.', '📖 Guía de cada suplemento: para qué sirve, cómo tomarlo, el máximo al día y cuándo consultar.', '👌 Si una comida lleva algo que no te gusta, ahora la ves y decides: «Sin problema» o «Sustituir».'],
+    mejor: ['Cuando tu menú pone «verduras» o «ensalada», ahora te dice cuáles, sin las que no te gustan.', 'La compra también te dice qué verduras lleva cada mezcla.'], arreglado: ['Una parrillada de verduras o una ensalada ya no desaparecen del menú por una verdura que no te gusta.']},
+  {v: '3.8', fecha: '30 de diciembre de 2026',
+    nuevo: ['🔥 CrossFit y Hyrox: apunta tu clase por partes (EMOM, AMRAP, for time, fuerza, Tabata…), con su intensidad, sus ejercicios y sus calorías.', '🏅 Marcas personales: gimnasio, CrossFit, Hyrox, correr, bici, natación y más, con tu progreso.', '💡 Cada vez que apuntes una marca, te cuento un dato curioso.', '🤸 Más de 60 ejercicios nuevos para tus entrenos.'],
+    mejor: ['En Entrenos, todo está en pestañas: Registro, Marcas, Rutina y Ejercicios.'], arreglado: []},
   {v: '3.7', fecha: '30 de diciembre de 2026',
     nuevo: [{t: '👥 «¿Quién come?» en cada comida: quita o añade personas e invitados y las cantidades se ajustan a cada uno.', plan: 'Organizacion'}],
     mejor: ['Las novedades solo salen al entrar cuando hay algo nuevo. Las anteriores están en ⚙️ > Novedades.']},
