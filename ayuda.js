@@ -8,7 +8,7 @@
   addEventListener('scroll', () => b.classList.toggle('mini', scrollY > 40), {passive: true}); // al bajar se encoge para no tapar
 })();
 function abrirAyuda(tema, pregunta) {
-  const fuera = !S.d, todo = (CONFIG.ayuda || []).filter(x => fuera ? /acceso|instal/i.test(x.tema) : !x.plan || x.plan === 'Todos' || x.plan === S.d.tipo);
+  const fuera = !S.d, todo = (CONFIG.ayuda || []).filter(x => fuera ? /acceso|instal/i.test(x.tema) : !x.plan || x.plan === 'Todos' || x.plan === S.d.tipo).map(x => fuera ? x : {...x, r: x.r.replace(/Mi casa/g, miSitio())});
   const temas = [...new Map(todo.map(x => [x.tema, x.emoji])).entries()];
   const v = ventana('<h2>Ayuda</h2><div class="chat" aria-live="polite"></div>', 'bot'), chat = v.querySelector('.chat');
   const decir = (t, mio) => { const p = document.createElement('p'); p.className = mio ? 'mio' : 'suyo'; p.textContent = t; chat.append(p); };
