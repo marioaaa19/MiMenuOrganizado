@@ -3,8 +3,18 @@
 // Solo lo que el cliente ve o puede usar. NUNCA temas internos: cómo se tratan los datos o las alergias, de dónde salen los valores, etc.
 // Para que una línea salga solo en un plan: {t: 'texto', plan: 'Nutricion'} o {t: 'texto', plan: 'Organizacion'}
 window.NOVEDADES = [
+  {v: '3.5', fecha: '30 de diciembre de 2026',
+    nuevo: ['⚙️ Botón de opciones, arriba: tamaño de la letra, modo oscuro, recordatorios y tus datos, todo junto.', '👍 👎 Dime qué platos te gustan y cuáles no, y lo tendré en cuenta en tus próximos menús.', '🔔 Aviso en el móvil en cuanto tengas tu menú nuevo. Actívalo en ⚙️, Recordatorios.'],
+    mejor: ['Todo se ajusta mejor a los móviles pequeños.', '💬 La ayuda está ahora arriba, para que no tape nada.'], arreglado: []},
+  {v: '3.4', fecha: '30 de diciembre de 2026',
+    nuevo: ['📏 Ya puedes poner tu altura, tanto al darte de alta como en tus datos.', {t: '👨‍👩‍👧 Quita a cualquier persona de la casa, no solo a la última.', plan: 'Organizacion'}, {t: '⚖️ Apunta el peso de hoy o de los 7 días anteriores.', plan: 'Nutricion'}],
+    mejor: [{t: 'Si falta algún dato para calcular tus calorías, te lo digo.', plan: 'Nutricion'}],
+    arreglado: [{t: 'Al cambiar tu peso en tus datos, tus calorías se actualizan.', plan: 'Nutricion'}, {t: 'El agua se guarda en cuartos de litro, sin redondear.', plan: 'Nutricion'}]},
+  {v: '3.3', fecha: '30 de diciembre de 2026',
+    nuevo: ['🔄 Toca «Sustituir» en cualquier comida, o toca un alimento, y elige entre 3 opciones según tus gustos. Se cambia al momento, con sus cantidades y la compra.', '🍽️ Muchos más platos entre los que elegir: más de 1.400.'],
+    mejor: ['Los textos se adaptan: si el plan es solo para ti, te hablo a ti.', '💬 La ayuda, más corta y clara.'], arreglado: []},
   {v: '3.2', fecha: '29 de diciembre de 2026',
-    nuevo: ['🔄 Botón «Sustituir»: cambia un alimento o el plato entero y las cantidades y la compra se ajustan solas.', '💬 Ayuda siempre a mano, abajo a la derecha: toca tu problema y te digo cómo resolverlo.', '🌙 Modo oscuro: tócalo arriba, junto a la campana.', '📣 Esta pantalla, para que sepas qué cambia en cada actualización.'],
+    nuevo: ['🔄 Botón «Sustituir»: cambia un alimento o el plato entero y las cantidades y la compra se ajustan solas.', '💬 Ayuda siempre a mano: toca tu problema y te digo cómo resolverlo.', '🌙 Modo oscuro.', '📣 Esta pantalla, para que sepas qué cambia en cada actualización.'],
     mejor: [], arreglado: []},
   {v: '3.0', fecha: '29 de diciembre de 2026',
     nuevo: ['🏋️ Gimnasio con rutinas, ejercicios con dibujos y registro de series, como servicio aparte.', '🏃 Muchas más actividades para apuntar, con las calorías según la intensidad.'], mejor: [], arreglado: []},
