@@ -480,3 +480,80 @@ body:has(.dentro) #bot{display:none} /* dentro, la ayuda está arriba y no tapa 
 .aviso2 button{min-height:44px;padding:0 4px;border:0;background:none;font:inherit;font-weight:800;text-decoration:underline}
 .reparto summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer;color:var(--hoja)}
 .reparto p{margin:0 0 8px;line-height:1.35}.reparto p b{display:block}.reparto small{display:block;opacity:.8}
+
+/* 3.8 · CrossFit, Hyrox y marcas */
+.semanas.tres button{flex:1 1 auto;font-size:min(.95rem,3.7vw)}
+.anade{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.anade .boton{min-width:0;padding:12px 6px}
+.fuego{background:var(--rojo)}
+#cross,#cajaMarca{padding-bottom:16px;margin-top:16px;scroll-margin-top:12px}
+.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:8px;margin-top:10px}
+.tipos button{display:flex;align-items:center;gap:6px;min-width:0;min-height:54px;padding:8px 6px;border:0;border-radius:16px;background:var(--menta);font-weight:800;font-size:.88rem;line-height:1.15;text-align:left;overflow-wrap:anywhere}
+.tipos i{flex:none;font-size:1.3rem;line-height:1}
+.parte{margin-top:14px;padding-top:12px;border-top:2px solid var(--raya)}
+.pcab{display:flex;align-items:center;justify-content:space-between;min-height:32px;font-size:1.1rem}
+.fuera{width:44px;height:44px;border:0;border-radius:50%;background:none;font-weight:800}
+.elegida{display:flex;align-items:center;gap:12px;width:100%;margin-top:6px;padding:12px 14px;border:0;border-radius:18px;background:var(--limon);color:var(--oscuro);text-align:left;line-height:1.25}
+.elegida i{font-size:1.9rem;line-height:1}.elegida span{flex:1;min-width:0}.elegida b,.elegida small{display:block}.elegida b{font-size:1.15rem}
+.elegida em{font-style:normal;font-weight:800;font-size:.85rem;text-decoration:underline}
+.intens{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.intens button{min-width:0;padding:8px 2px;border:3px solid transparent;border-radius:16px;background:var(--menta);line-height:1.2}
+.intens i,.intens b,.intens small{display:block}.intens i{font-size:1.5rem}.intens small{font-size:.8rem}
+.intens [aria-pressed=true]{background:var(--rojo);color:#fff;border-color:var(--tinta)}
+.ejs{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,.75fr) 36px;gap:6px;align-items:center;margin-top:6px}
+.ejs>span{font-size:.85rem;font-weight:800}
+.ejs :is(input,select):not([type=checkbox]){margin:0;padding:11px 7px}
+.ejs button{height:44px;padding:0;border:0;background:none;font-weight:800}
+.masej{width:100%;min-height:46px;margin-top:12px;border:0;border-radius:14px;background:var(--menta);font-weight:800}
+.wod{margin:-4px 0 10px 42px}.wod summary{min-height:44px;display:flex;align-items:center;font-weight:800;color:var(--hoja);cursor:pointer}
+.wod div{padding:8px 0;border-top:1px solid var(--raya)}.wod ul{margin:2px 0;padding-left:18px}.wod p{margin:2px 0 0;font-weight:800}
+.marcaf{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;padding:8px 0;border:0;background:none;text-align:left;line-height:1.25}
+.marcaf+.marcaf{border-top:1px solid var(--raya)}
+.marcaf span{flex:1;min-width:0}.marcaf b,.marcaf small{display:block}
+.marcaf strong{font-size:1.25rem;color:var(--hoja);white-space:nowrap;font-variant-numeric:tabular-nums}
+.marcaf em{font-style:normal;font-size:1.5rem;opacity:.6}
+.hms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hms label{margin:4px 0 0;text-align:center}.hms input:not([type=checkbox]){margin:0 0 2px;text-align:center;font-size:1.3rem}
+.fmarca .boton{margin-bottom:4px}
+#masMarca form{padding-bottom:12px}
+.premio{text-align:center}
+#ventana .premio h2{margin:0;font-size:2.1rem}
+.premio p{margin:0}
+.copa{font-size:4.2rem;line-height:1.1;animation:copa .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes copa{from{transform:scale(.2) rotate(-30deg)}}
+.cual{font-weight:800;font-size:1.1rem}
+.cuanto{font-weight:800;font-size:3.2rem;line-height:1.1;letter-spacing:-.03em;color:var(--hoja)}
+.mejora{display:inline-block;padding:5px 14px;border-radius:99px;background:var(--menta);font-weight:800}
+.sabias{margin-top:16px;padding:16px;border-radius:24px;background:var(--panel);color:#fff}
+.sabias h3{margin:0 0 6px;font-size:1.2rem;color:var(--limon)}
+.sabias>p{font-weight:800;font-size:1.15rem;line-height:1.3}
+.sabias .mundo{margin-top:10px;font-weight:400;font-size:1rem}
+.gente{display:flex;justify-content:center;gap:2px;margin:4px 0 8px;font-size:1.5rem;line-height:1}
+.gente i{opacity:.25;filter:grayscale(1)}.gente .si{opacity:1;filter:none}
+
+/* Suplementos y platos por revisar (3.9) */
+.suples{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 12px}
+.supl{display:flex;align-items:center;gap:8px;min-height:44px;max-width:100%;padding:6px 14px 6px 10px;border:0;border-radius:99px;background:var(--menta);color:var(--tinta);text-align:left;line-height:1.2}
+.supl i{font-size:1.3rem}.supl small{display:block}.supl span{min-width:0;overflow-wrap:anywhere}
+.suelto{border-top:2px solid #ffffff24;padding-top:10px}.suelto h2{margin:0 0 6px;font-size:1.1rem}
+h1+.suelto,.macros+.suelto{border:0}
+.mirar{display:block;margin-top:4px;padding:4px 10px;border-radius:12px;background:var(--limon);color:var(--oscuro);font-weight:800;font-size:.92rem;line-height:1.25;overflow-wrap:anywhere}
+.mirar.grave{background:var(--rojo);color:#fff}
+.acciones{flex-wrap:wrap}
+.que .conque{display:block;margin-top:2px;font-weight:400;line-height:1.3;color:inherit;opacity:.92}
+.guia .opciones,.guia .gui:first-of-type{clear:both}
+.otra.deja{background:var(--menta);color:var(--tinta)}
+.lleva{display:block;font-style:normal;font-weight:400;font-size:.92rem;line-height:1.3;color:var(--suave)}
+.receta .partes li.malo span span,.receta .partes li.malo>span{color:var(--tomate);font-weight:800}
+.partes button span span{display:block}
+.visto button{min-height:44px;padding:0 6px;border:0;background:none;color:var(--hoja);font-weight:800;text-decoration:underline}
+.gui{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--raya)}
+.gui i{flex:none;font-size:1.5rem;line-height:1.2}.gui p{margin:0;line-height:1.35;min-width:0}.gui b{display:block}
+.mitoma{margin:6px 0 12px;padding:10px 14px;border-radius:16px;background:var(--menta)}
+.consulta{margin:8px 0;padding:12px 14px;border-radius:16px;background:var(--limon);color:var(--oscuro);line-height:1.35}
+.guia .pie{font-size:.88rem;line-height:1.35;color:var(--suave)}
+.diasS{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.diasS button{min-height:44px;padding:0;border:0;border-radius:14px;background:var(--tarjeta);font-weight:800}
+.diasS [aria-pressed=true]{background:var(--verde);color:#fff}
+.buenuso p{display:flex;gap:12px;margin:0;padding:10px 0;line-height:1.35}.buenuso p+p{border-top:1px solid var(--raya)}.buenuso i{flex:none;font-size:1.4rem;line-height:1.2}
+.todosS .chip{background:var(--menta)}
+.ojoS{font-style:normal;font-weight:800;color:var(--tomate)}#vista .opcion .ojoS{font-size:inherit}
+.alto{text-align:center}.alto i{font-size:3.4rem}
