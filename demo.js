@@ -50,7 +50,7 @@ window.responderDemo = (() => {
     despensa: [{id: '1', texto: 'Medio calabacín', cantidad: ''}, {id: '2', texto: 'Pechugas de pollo', cantidad: '2'}],
     observaciones: [{id: '3', texto: 'El viernes ceno fuera'}],
     casa: {nombre: 'Laura', whatsapp: '34600000000', supermercado: 'Mercadona', no_comen: 'Coliflor, hígado',
-      personas: [{edad: '38', genero: 'Mujer', peso: '63', alergias: ''}, {edad: '40', genero: 'Hombre', peso: '81', alergias: ''}, {edad: '8', genero: 'Mujer', peso: '27', alergias: 'Frutos secos'}],
+      personas: [{nombre: 'Laura', edad: '38', genero: 'Mujer', peso: '63', altura: '165', alergias: ''}, {nombre: 'Marcos', edad: '40', genero: 'Hombre', peso: '81', altura: '178', alergias: ''}, {nombre: 'Lola', edad: '8', genero: 'Mujer', peso: '27', altura: '128', alergias: 'Frutos secos'}],
       platos: ['Tortilla de patatas', 'Lentejas con verduras', 'Macarrones con tomate', 'Pizza casera']}
   };
   // Actividades, ejercicios y una rutina de ejemplo, iguales que los de la hoja
