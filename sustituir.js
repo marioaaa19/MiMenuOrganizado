@@ -25,6 +25,7 @@ const SUST = (function () {
     carne: 'carne|pollo|pavo|ternera|buey|cerdo|conejo|cordero|jamon|chorizo|bacon|beicon|salchich\\w*|hamburguesas?|albondigas?|bolonesa', cerdo: 'cerdo|jamon|chorizo|bacon|beicon|lomo|panceta|morcilla|salchich\\w*|butifarra|cochinillo|gelatina'};
   PISTAS.leche = PISTAS.lactosa;
   const claveOk = t => pl(t).replace(/\(\s*\d[\d.,]*\s*(g|gr|ml|kg|uds?\.?)?( aprox\.?)?\s*\)/g, '').replace(/^\d[\d.,\/]*\s*(kg|gr?|gramos|ml|l|uds?|unidad(es)?)?\b\.?\s*(de )?/, '').trim(); // «80 g de pan del pueblo» y «60 g de pan del pueblo» comparten el visto bueno
+  const FAMILIA = {casqueria: ['riñones', 'mollejas', 'sesos', 'criadillas', 'asadura', 'gallinejas', 'entresijos', 'zarajos', 'manitas', 'lengua', 'oreja', 'corazón de pollo', 'corazón de ternera', 'corazón de cerdo']};
   const NADA = /^(no|ningun\w*|nada|sin alergias?|-|ok|bien|x|no hay|no tengo|n\/a|sin indicar|nada indicado|ninguna? conocidas?)$/;
   const RELLENO = 'alergia alergias alergico alergica intolerancia intolerancias intolerante intolerantes celiaca celiaco no come comemos como comen nada todo toda todos todas tipo tipos producto productos derivado derivados que lleve lleven contenga contengan me nos le gusta gustan ni ningun ninguna muy leve grave severa proteina proteinas alimento alimentos cualquier mucho mucha tambien y a al soy es son por su sus un una'.split(' ');
   const trozos = v => (' ' + String(v || '').replace(/[()]/g, ' , ')).split(/[,;.\n\/+&()]|:| - | y | e | o | ni | u /i).map(x => pl(x).replace(/^((soy|es|tiene|tengo) )?(alergi\w+|intoleran\w+) (a la |al |a los |a las |a )?/, '').trim()).filter(x => x.length > 1 && !NADA.test(x));
@@ -47,11 +48,16 @@ const SUST = (function () {
       if (ficha && !hondo) {
         const l = String(ficha.bloquea || '').split(',').map(pl).filter(String);
         if (!l.length) raro(v, alergia);
-        else if (!(l.length === 1 && l[0] === 'nada')) l.forEach(y => mirar(y, alergia, true));
+        else if (!(l.length === 1 && l[0] === 'nada')) {
+          l.forEach(y => mirar(y, alergia, true));
+          // La palabra tal cual tampoco puede salir, ni lo que nombra y no está en Alimentos: «casquería» también son riñones o mollejas
+          [v].concat(FAMILIA[v] || []).forEach(y => { const r = palabras(y); if (r.length) porNombre.push({r: r, de: v, alergia: alergia, al: [], suelto: true}); });
+        }
         return;
       }
       let resto = v, hay = false;
       if (alergia || !/^(leche|huevos?)$/.test(v)) SINON.forEach(x => { const q = resto.replace(x[0], ' '); if (q !== resto) { hay = true; resto = q; x[1].forEach(e => pon(e, alergia, v)); } });
+      if (hay && !alergia) resto = resto.replace(/\b(cremas?|mantequillas?)\b/g, ' '); // «crema de cacahuete» no quita el gazpacho ni la crema de verduras
       const r = palabras(resto).filter(w => !RELLENO.includes(w) && !RELLENO.some(y => raiz(y) === w));
       if (!r.length) { if (!hay) raro(v, alergia); return; }
       const suyos = porPalabras(r);
@@ -65,7 +71,7 @@ const SUST = (function () {
     const porque = x => { // por qué está vetado, o ''
       const e = x.cont.find(y => etiq[y]);
       if (e) return etiq[e].de;
-      const n = porNombre.find(y => y.al.includes(x)) || (x.cont.includes('variado') && porNombre.find(y => y.alergia || !y.al.length || y.al.some(z => z.grupos.some(g => g !== 'Básico' && x.grupos.includes(g)))));
+      const n = porNombre.find(y => y.al.includes(x)) || (x.cont.includes('variado') && porNombre.find(y => !y.suelto && (y.alergia || !y.al.length || y.al.some(z => z.grupos.some(g => g !== 'Básico' && x.grupos.includes(g))))));
       if (n) return n.de;
       const t = x.puede.find(y => etiq[y] && etiq[y].alergia);
       return t && d.trazas ? etiq[t].de + ' (puede llevar)' : '';
@@ -107,7 +113,7 @@ const SUST = (function () {
     }
     const suelto = ' ' + libres.join(' ') + ' ';
     Object.keys(c.etiq).forEach(e => { const q = new RegExp(' (' + (PISTAS[e] ? PISTAS[e] + '|' : '') + e + ') ').exec(suelto); if (q) malo.push({que: q[1], de: c.etiq[e].de}); });
-    c.porNombre.forEach(n => { const l = libres.map(raiz); if (n.r.every(k => l.includes(k))) malo.push({que: n.de, de: n.de}); });
+    c.porNombre.forEach(n => { const l = n.suelto && n.r.length > 1 ? w : libres.map(raiz); if (n.r.every(k => l.includes(k))) malo.push({que: n.de, de: n.de}); });
     return malo;
   }
   const PAREN = palabras('g gr gramos ml kg ud uds unidad unidades aprox aproximadamente unos en crudo cruda peso neto escurrido escurrida cocido cocida seco seca una dos tres medio media pieza piezas persona personas para cada total cucharada cucharadas cucharadita vaso rebanadas lonchas filete filetes grande mediano mediana pequeño pequeña lata latas bote mas opcional');
@@ -455,13 +461,13 @@ function resumenVeto(c, alergia) {
 const esLibre = m => /^(libre|fuera de casa)/i.test(m.plato);
 const cambiable = m => { const c = sustContexto(); return !!c && !c.motivo && !esLibre(m) && (!!m.revision || !!m.ingredientes || (m.raciones || []).some(r => r.cant) || !!m.meta); };
 function listaSustituible(m, lista) { // los ingredientes: se toca uno y salen sus opciones
-  const c = sustContexto(), limpia = lista.map(x => x.trim()).filter(Boolean);
+  const c = sustContexto(), limpia = (sePuede(m) && mesaDe(m).cambiada ? textoMesa(m, m.ingredientes).split(/,(?!\d)/) : lista).map(x => x.trim()).filter(Boolean);
   const normal = limpia.length ? `<ul>${limpia.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   if (m.revision) return c && c.motivo ? '<p class="veto duda">⏳ Estoy revisando lo que has escrito en alergias. En cuanto lo tenga, verás tu menú.</p>' : textoRevision();
   if (!c || c.motivo || esLibre(m)) return normal + etiquetasDe(m);
   const q = SUST.partes(c, m), mias = (q.find(x => x.n === S.persona) || q[0]).partes, grupos = new Set();
   const puede = y => y.al && (y.g || !nutri()) && c.al.some(z => z !== y.al && !z.veto && z.grupos.some(g => g !== 'Básico' && y.al.grupos.includes(g))) && !grupos.has(y.al.n) && grupos.add(y.al.n);
-  const filas = mias.length ? `<ul class="partes">${mias.map(y => puede(y) ? `<li><button data-de="${esc(y.al.n)}" aria-label="Sustituir ${esc(y.texto)}"><span>${esc(y.texto)}</span><i>🔄</i></button></li>` : `<li><span>${esc(y.texto)}</span></li>`).join('')}</ul>` : normal;
+  const filas = mias.length ? `<ul class="partes">${mias.map(y => puede(y) ? `<li><button data-de="${esc(y.al.n)}" aria-label="Sustituir ${esc(paraLaMesa(m, y))}"><span>${esc(paraLaMesa(m, y))}</span><i>🔄</i></button></li>` : `<li><span>${esc(paraLaMesa(m, y))}</span></li>`).join('')}</ul>` : normal;
   return (grupos.size ? '<p class="toca">Toca un alimento para sustituirlo</p>' : '') + filas + etiquetasDe(m);
 }
 const avisoCambio = m => !m.cambio ? '' : `<div class="cambiado"><p>🔁 ${esc(m.cambio)}${/^Plato: /.test(m.cambio) || !m.receta ? '' : '<br><small>La receta sigue nombrando el alimento original.</small>'}</p>${S.hist || !S.d.sustituir ? '' : '<button data-volver>↩️ Volver al original</button>'}</div>`;
@@ -494,7 +500,7 @@ async function abrirOpciones(m, de, texto) { // 3 opciones a la vista; un toque 
   const pintarLista = hasta => {
     const v = ventana(`${titulo}
     ${l.length ? `<p>Toca una y ${de ? 'la cantidad' : 'las cantidades'} y la compra se ajustan solas.${nutri() && S.d.casa.personas.length > 1 ? ' Cambia para todos, cada uno con su cantidad.' : ''}</p>
-    <div class="opciones">${l.slice(0, hasta).map((o, i) => { const p = o.r.por[clave] || Object.values(o.r.por)[0]; return `<button data-i="${i}"><i>${esc(o.e || '🍽️')}</i><span><b>${esc(de ? p.texto : o.r.plato)}</b>${de ? '' : `<small>${esc(p.texto)}</small>`}<small class="dif">${esc(diferencia(p.dif))}</small>${etiquetasDe({plato: '', ingredientes: de ? o.a : p.texto, raciones: []})}</span></button>`; }).join('')}</div>
+    <div class="opciones">${l.slice(0, hasta).map((o, i) => { const p = o.r.por[clave] || Object.values(o.r.por)[0]; return `<button data-i="${i}"><i>${esc(o.e || '🍽️')}</i><span><b>${esc(de ? textoMesa(m, p.texto) : o.r.plato)}</b>${de ? '' : `<small>${esc(textoMesa(m, p.texto))}</small>`}<small class="dif">${esc(diferencia(p.dif))}</small>${etiquetasDe({plato: '', ingredientes: de ? o.a : p.texto, raciones: []})}</span></button>`; }).join('')}</div>
     ${l.length > hasta ? '<button class="boton claro" id="masop">Ver otras opciones</button>' : ''}` : `<p>${de ? 'Ningún otro alimento cuadra con tus cantidades. Puedes sustituir la comida entera.' : 'No hay otro plato que cuadre con tus cantidades.'}</p>${de ? '<button class="boton" id="entera">Sustituir la comida entera</button>' : ''}`}`);
     v.querySelectorAll('[data-i]').forEach(b => b.onclick = () => conBoton(b, () => aplicarCambio(m, de ? {de, a_cual: l[b.dataset.i].a} : {receta: l[b.dataset.i].a}, 'Cambiado. La compra también está al día.')));
     const mas = v.querySelector('#masop'), en = v.querySelector('#entera');
