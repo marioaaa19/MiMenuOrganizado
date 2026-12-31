@@ -1,6 +1,6 @@
 // Recibe los recordatorios aunque la web esté cerrada y guarda los archivos de la app para abrirla sin cobertura.
 // Aquí solo hay archivos públicos de la web. Tu menú se guarda aparte, en el propio móvil.
-const CAJA = 'mi-menu-440', RAIZ = self.registration.scope;
+const CAJA = 'mi-menu-450', RAIZ = self.registration.scope;
 async function llenar() {
   const r = await fetch(RAIZ, {cache: 'no-cache'});
   if (!r.ok) return;
