@@ -44,7 +44,7 @@ async function pedir(cuerpo) {
   if (!r) throw new Error(navigator.onLine ? 'Google no ha respondido. Prueba otra vez en un minuto.' : 'No hay conexión. Prueba otra vez.');
   if (r.ok) return r;
   if (r.sesion) salir(r.error);
-  throw new Error(r.error);
+  throw Object.assign(new Error(r.error), {viejo: !!r.viejo});
 }
 async function conBoton(b, fn) { // evita dobles pulsaciones y enseña el fallo
   const texto = b.innerHTML;
@@ -107,7 +107,7 @@ function recibir(r) {
 function ponerConfig({base, ...c}) { if (base) BASE = base; CONFIG = c; guardado.poner('config', c); document.title = c.nombre; }
 function irAHoy() {
   S.hist = null;
-  const hoy = hoyISO();
+  const hoy = S.hoy = hoyISO();
   // «lunes» es el primer día de cada menú, que puede ser cualquier día de la semana
   const i = S.d.semanas.reduce((a, s, n) => s.lunes <= hoy ? n : a, -1);
   S.semana = Math.max(0, i);
@@ -116,6 +116,29 @@ function irAHoy() {
   if (S.ultimo && S.d.semanas.length && S.d.semanas.at(-1).lunes > hoy) { S.semana = S.d.semanas.length - 1; S.dia = 0; }
 }
 function salir(motivo) { cerrarVentana(); S.novedades = false; S.quien = null; S.reparto = false; S.abierta = null; S.entreno = null; S.ses = undefined; S.subE = S.diaE = S.ejer = S.cross = S.marcaV = null; S.marcaF = false; S.peso = false; S.t = null; S.d = null; S.platos = null; S.ticks = {}; S.hist = null; S.borr = {}; S.persona = '1'; guardado.borrar(); entrada(typeof motivo === 'string' ? motivo : ''); }
+
+// Si la app se queda abierta y cambia el día, vuelve a hoy. No interrumpe si estás leyendo, escribiendo o en otra pantalla
+function diarioSinGuardar() {
+  const k = S.persona + S.fecha, b = S.borr[k];
+  if (!b || !S.fecha) return false;
+  delete S.borr[k]; const limpio = JSON.stringify(borrador()); S.borr[k] = b;
+  return JSON.stringify(b) !== limpio;
+}
+function cambiaDia() { // solo lo que se recuerda, sin pintar
+  if (!S.d || S.hoy === hoyISO() || S.hist) return false;
+  irAHoy();
+  if (!diarioSinGuardar()) S.fecha = null;
+  return true;
+}
+function diaNuevo(vuelve) {
+  if (!S.d || S.hoy === hoyISO() || S.hist || app.className !== 'dentro' || document.hidden || document.querySelector('dialog[open]') || !$('nav [aria-current]')) return;
+  // Con el diario a medias no se mueve: solo pasa a decir «Ayer»
+  if (S.vista === 'diario' && diarioSinGuardar()) { $('.fecha h1').textContent = cabecDia(S.fecha); return; }
+  if ($('#vista form :focus') || !vuelve && $('details[open]')) return;
+  S.abierta = null;
+  if (cambiaDia() && ['menu', 'compra', 'diario'].includes(S.vista)) { pintar(); scrollTo(0, 0); }
+}
+setInterval(diaNuevo, 30000);
 
 // ---------- Entrada ----------
 function entrada(motivo) {
@@ -143,10 +166,10 @@ function entrada(motivo) {
 // ---------- Marco con las pestañas ----------
 const pestanas = () => nutri() ? PESTANAS_NUTRI : PESTANAS;
 function destino() { const v = S.ir; S.ir = null; if (v === 'publicado') { S.ultimo = true; irAHoy(); return 'menu'; } return pestanas().some(p => p[0] === v) ? v : 'menu'; } // la pantalla que pide un recordatorio
-function irA(v, sub) { S.abierta = null; if (v !== S.vista) { S.diaE = S.ejer = S.marcaV = null; S.marcaF = false; } S.vista = v; if (sub) S.sub = sub; S.hist = null; pintar(); scrollTo(0, 0); }
+function irA(v, sub) { S.abierta = null; if (v !== S.vista) { S.diaE = S.ejer = S.marcaV = null; S.marcaF = false; } S.vista = v; if (sub) S.sub = sub; S.hist = null; cambiaDia(); pintar(); scrollTo(0, 0); }
 function pintar() {
   app.className = 'dentro';
-  app.innerHTML = `<header><img src="logo.png" alt=""><p>Hola, ${esc(S.d.nombre.split(' ')[0])}</p><button id="ayudar" aria-label="Ayuda">💬</button>${botonOpciones()}</header>
+  app.innerHTML = `<header><img src="logo.png" alt=""><p>Hola, ${esc(pila(S.d.nombre))}</p><button id="ayudar" aria-label="Ayuda">💬</button>${botonOpciones()}</header>
   <main id="vista"></main>
   <nav>${pestanas().map(p => `<button data-v="${p[0]}" ${S.vista === p[0] ? 'aria-current="page"' : ''}><i>${p[1]}</i>${p[2]}</button>`).join('')}</nav>`;
   $$('nav button').forEach(b => b.onclick = () => irA(b.dataset.v));
@@ -204,6 +227,7 @@ function activarPedir() { const b = $('.pide:not(#faltan)'); if (b) b.onclick = 
 // En Nutrición, sin estos datos no se pueden calcular las calorías: por ejemplo, si vienes de Organización
 function tarjetaFaltan() {
   if (!nutri() || S.hist || yo().kcal) return '';
+  if (yo().espera) return '<p class="nota"><b>Estoy revisando tus datos</b>En cuanto confirme tu objetivo, verás aquí tu objetivo de calorías.</p>';
   const p = S.d.casa.personas[S.d.seguimiento.personas.findIndex(x => x.n === S.persona)] || {};
   const l = [['peso', 'peso'], ['altura', 'altura'], ['genero', 'género'], ['objetivo', 'objetivo'], ['actividad', 'nivel de actividad']].filter(([k]) => !p[k]).map(x => x[1]);
   return l.length ? `<button class="pide" id="faltan"><i>📏</i><span><b>${l.length > 1 ? 'Me faltan datos' : 'Me falta un dato'}</b>Para calcular tus calorías: ${l.length > 1 ? l.slice(0, -1).join(', ') + ' y ' : ''}${l[l.length - 1]}.</span><em>›</em></button>` : '';
@@ -619,7 +643,12 @@ function miCasa() {
   scrollTo(0, 0);
 }
 
-// ---------- Alta y edición de la casa, en cuatro pasos ----------
+// ---------- Alta (cinco pasos, el último es la tarifa) y edición de la casa (cuatro) ----------
+// Solo para el primer momento: los precios que mandan son los de la pestaña Tarifas de la hoja
+const TARIFAS = [['Organizacion', 'Mensual', 20, 0, true], ['Organizacion', 'Trimestral', 50, 0, true], ['Organizacion', 'Anual', 100, 10], ['Nutricion', 'Mensual', 35, 0, true], ['Nutricion', 'Trimestral', 90, 0, true], ['Nutricion', 'Anual', 300, 0, true]].map(([plan, cada, precio, plazas = 0, codigo = false]) => ({plan, cada, precio, plazas, codigo, agotada: false}));
+const PLANES = {Organizacion: ['🗓️', 'Organización', 'Menú y compra para toda la casa'], Nutricion: ['🎯', 'Nutrición', 'Lo mismo, con calorías, macros y progreso']};
+const CADA = {Mensual: ['Mes a mes', 1], Trimestral: ['3 meses', 3], Anual: ['1 año', 12]};
+const euros = n => (n % 1 ? n.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : n) + '\u00a0€';
 const altaGuardada = { // lo escrito en el alta aguanta si el móvil recarga la página; se borra al enviarla o al cerrar la pestaña
   leer() { try { return DEMO ? null : JSON.parse(sessionStorage.getItem('menu_alta')); } catch { return null; } },
   poner(v) { try { if (!DEMO) v ? sessionStorage.setItem('menu_alta', JSON.stringify(v)) : sessionStorage.removeItem('menu_alta'); } catch { /* sin espacio */ } }
@@ -627,11 +656,12 @@ const altaGuardada = { // lo escrito en el alta aguanta si el móvil recarga la 
 async function asistente(previa, empieza = 0) {
   const borr = previa ? null : altaGuardada.leer(), pedido = {nutricion: 'Nutricion', organizacion: 'Organizacion'}[plano(Q.get('alta') || '')];
   const c = previa ? structuredClone(previa) : borr ? borr.c : {nombre: '', whatsapp: '', supermercado: '', no_comen: '', personas: [{}, {}], platos: [], email: ''};
+  let tarifa = borr?.tarifa || '', cod = borr?.cod || null; // cod: los códigos ya comprobados, con sus precios
   let paso = borr ? borr.paso : empieza, plan = previa ? S.d.tipo : pedido && pedido !== borr?.pedido ? pedido : borr?.plan || '';
   if (!previa && plan === 'Nutricion') c.personas = borr ? c.personas.slice(0, 3) : [{}];
   if (previa) c.personas.forEach(p => p.pesoAntes = p.peso);
   const esNutri = () => plan === 'Nutricion', uno = () => c.personas.length === 1, sois = (una, varias) => uno() ? una : varias, maxP = () => esNutri() ? 3 : 12;
-  if (!DEMO && (!CONFIG.platos.length || !previa && !BASE.length)) fetch(API).then(r => r.json()).then(r => { if (r.ok) { ponerConfig(r); if (paso === 2) dibujar(); vetosAlta(); } }).catch(() => {});
+  if (!DEMO && (!CONFIG.platos.length || !previa && !BASE.length)) fetch(API).then(r => r.json()).then(r => { if (r.ok) { ponerConfig(r); if ((paso === 2 || paso === 4) && app.className === 'alta') dibujar(); vetosAlta(); } }).catch(() => {});
   const chip = (v, si, clase = '') => `<button type="button" class="chip ${clase}" data-v="${esc(v)}" aria-pressed="${!!si}">`;
   const pasos = [
     ['¿Quién eres?', () => `${previa ? '' : `<p class="rotulo">¿Qué buscas?</p><div class="planes"><button type="button" data-plan="Organizacion" aria-pressed="${plan === 'Organizacion'}"><i>🗓️</i><b>Organizar la semana</b>Menú y compra para toda la casa</button><button type="button" data-plan="Nutricion" aria-pressed="${esNutri()}"><i>🎯</i><b>Plan de Nutrición</b>Con calorías, macros y objetivo</button></div>`}<label>Tu nombre<input name="nombre" required maxlength="60" autocomplete="name" value="${esc(c.nombre)}"></label>
@@ -656,16 +686,39 @@ async function asistente(previa, empieza = 0) {
     }],
     [() => sois('¿Qué no comes?', '¿Qué no coméis?'), () => `<label>Alimentos o platos que no ${sois('te', 'os')} gustan<textarea name="no_comen" rows="4" maxlength="400" placeholder="Coliflor, hígado, pimiento">${esc(c.no_comen)}</textarea></label><div class="vetoA" aria-live="polite"></div><p>Las alergias ya las tengo del paso 2.</p>`]
   ];
+  const tarifas = () => CONFIG.tarifas?.length ? CONFIG.tarifas : TARIFAS;
+  const una = (pl, ca) => tarifas().find(t => t.plan === pl && t.cada === ca);
+  const precio = t => cod?.precios.find(x => x.plan === t.plan && x.cada === t.cada)?.precio ?? t.precio;
+  const elegida = () => { const t = tarifa && una(plan, tarifa); return t && !t.agotada ? t : null; };
+  const faltaNutri = () => esNutri() && c.personas.some(p => !p.peso || !p.altura || !p.genero || !p.actividad || !p.objetivo);
+  if (!previa) pasos.push(['Elige tu tarifa', () => {
+    const columna = pl => { const [emoji, nombre, que] = PLANES[pl], mio = plan === pl, conCodigos = tarifas().some(x => x.codigo), m1 = una(pl, 'Mensual');
+      return `<section class="${mio ? 'mia' : ''}" aria-label="${nombre}${mio ? ', tu elección' : ''}"><p class="senal">${mio ? '✓ Tu elección' : ''}</p><div class="cab"><h2><i>${emoji}</i>${nombre}</h2><p>${que}</p></div>${Object.entries(CADA).map(([ca, [dura, n]]) => {
+        const t = una(pl, ca), p = precio(t), /* los códigos valen una vez: solo rebajan el primer mes */ ahorro = Math.round((precio(m1) + m1.precio * (n - 1) - p) * 100) / 100, si = mio && tarifa === ca && !t.agotada;
+        return `<button type="button" class="tarifa" data-pl="${pl}" data-ca="${ca}" aria-pressed="${si}" ${t.agotada ? 'disabled' : ''}><span>${ca}</span><b>${p < t.precio ? `<s>${euros(t.precio)}</s> ` : ''}${euros(p)}</b><small>${n > 1 ? `Sale a ${euros(Math.round(p / n * 100) / 100)} al mes` : dura}</small>${t.agotada ? '<em>Plazas agotadas</em>' : ahorro > 0 ? `<em>Ahorras ${euros(ahorro)}</em>` : ''}${t.plazas && !t.agotada ? `<small>Precio de las ${t.plazas} primeras plazas${conCodigos ? '. No admite códigos' : ''}</small>` : ''}</button>`; }).join('')}</section>`; };
+    const t = elegida(), conCod = [...new Set(tarifas().filter(x => x.codigo).map(x => PLANES[x.plan][1]))].join(' y ');
+    return `<details class="tarifas" open><summary><span>Planes y precios</span><b id="resumen">${t ? `${PLANES[plan][1]}, ${tarifa.toLowerCase()}: ${euros(precio(t))}` : 'Toca el precio que quieras'}</b></summary><div class="compara">${columna('Organizacion')}${columna('Nutricion')}</div></details>
+      ${conCod ? `${cod ? `<ul class="codigos">${cod.codigos.map((x, i) => `<li><span>✓ <b>${esc(x.c)}</b> ${x.amigo ? 'código de amigo' : 'código de descuento'}</span><button type="button" data-sin="${i}" aria-label="Quitar ${esc(x.c)}">✕</button></li>`).join('')}</ul>` : ''}${cod?.codigos.length > 1 ? '' : `<div class="dos anade"><label>${!cod ? 'Código de amigo o descuento' : cod.codigos[0].amigo ? 'Suma uno de descuento' : 'Suma uno de amigo'}<input id="cod" maxlength="30" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></label><button type="button" class="boton" id="aplica">Aplicar</button></div>`}<p class="codigo">${cod ? t && !t.codigo ? '<b>En esta tarifa no se aplica ningún código.</b> No lo gastas: guárdalo para otro pago.' : `Aplicado a ${conCod}, para este pago.` : `Baja el precio de ${conCod}. Puedes juntar uno de amigo y uno de descuento, y cada uno vale una vez.`}</p>` : ''}
+      ${faltaNutri() ? '<p class="nota"><b>Para Nutrición me faltan unos datos</b>Te los pido ahora y luego vuelves aquí.</p>' : '<p>Aquí no se paga nada. Te explico la forma de pago por WhatsApp.</p>'}`;
+  }]);
+  const suyos = () => cod ? cod.codigos.map(x => x.c) : [];
+  const probar = async lista => { if (!lista.length) { cod = null; return; } const r = await pedir({a: 'codigo', codigos: lista, whatsapp: c.whatsapp}); cod = {codigos: r.codigos, precios: r.precios}; };
+  const comprobar = async () => {
+    const v = $('#cod').value.trim();
+    if (!v) throw new Error('Escribe el código primero.');
+    await probar([...suyos(), v]);
+    if (paso === 4 && app.className === 'alta') { dibujar(); apunta(); const t = elegida(); toast(t && !t.codigo ? 'Código válido, pero esta tarifa no admite códigos.' : 'Código aplicado. Mira tu precio.', !t || t.codigo); }
+  };
   const recoger = () => {
     const f = $('#asis');
     if (paso === 0) ['nombre', 'whatsapp', 'supermercado', 'email'].forEach(k => c[k] = f[k].value.trim()), c.web = f.web.value;
     if (paso === 1) c.personas = [...f.querySelectorAll('fieldset')].map(s => {
       const v = n => s.querySelector(`[name=${n}]`)?.value.trim() ?? '', antes = c.personas[s.dataset.i] || {};
-      return {...antes, nombre: uno() ? v('nombre') || c.nombre.split(' ')[0] : v('nombre'), altura: v('altura'), ...(previa ? {} : {suplementos: v('suplementos')}), ...(esNutri() ? {objetivo: v('objetivo'), actividad: v('actividad'), salud: v('salud'), ciclo: s.querySelector('.ciclo').getAttribute('aria-pressed') === 'true' ? 'Sí' : ''} : {}), edad: v('edad'), peso: v('peso').replace(',', '.'), genero: v('genero'), alergias: [...[...s.querySelectorAll('.alergia:not(.ciclo)[aria-pressed=true]')].map(b => b.dataset.v), v('otras')].filter(Boolean).join(', ')};
+      return {...antes, nombre: uno() ? v('nombre') || pila(c.nombre) : v('nombre'), altura: v('altura'), ...(previa ? {} : {suplementos: v('suplementos')}), ...(esNutri() ? {objetivo: v('objetivo'), actividad: v('actividad'), salud: v('salud'), ciclo: s.querySelector('.ciclo').getAttribute('aria-pressed') === 'true' ? 'Sí' : ''} : {}), edad: v('edad'), peso: v('peso').replace(',', '.'), genero: v('genero'), alergias: [...[...s.querySelectorAll('.alergia:not(.ciclo)[aria-pressed=true]')].map(b => b.dataset.v), v('otras')].filter(Boolean).join(', ')};
     });
     if (paso === 3) c.no_comen = f.no_comen.value.trim();
   };
-  const apunta = () => { if (previa || app.className !== 'alta' || !$('#asis')) return; recoger(); altaGuardada.poner({c, plan, paso, pedido}); };
+  const apunta = () => { if (previa || app.className !== 'alta' || !$('#asis')) return; recoger(); altaGuardada.poner({c, plan, paso, pedido, tarifa, cod}); };
   const falla = () => { // lo que no comprueba el navegador, en el mismo paso y no al final
     const f = $('#asis'), mal = (campo, texto) => { campo.focus(); toast(texto); return true; };
     if (paso === 0) {
@@ -673,6 +726,7 @@ async function asistente(previa, empieza = 0) {
       if (f.whatsapp.value.replace(/\D/g, '').replace(/^00/, '').length < 9) return mal(f.whatsapp, 'Revisa el número de WhatsApp.');
     }
     if (paso === 1) for (const x of $$('#asis [name=peso]')) { const n = Number(x.value.trim().replace(',', '.')); if (x.value.trim() && !(n >= 1 && n <= 350)) return mal(x, 'Revisa el peso: solo el número, en kilos.'); }
+    if (paso === 4 && !elegida()) { $('.tarifas').open = true; $('.compara').scrollIntoView({block: 'center'}); toast('Toca un precio: mensual, trimestral o anual.'); return true; }
     return false;
   };
   function vetosAlta() { // al momento, qué queda bloqueado con lo que acaba de poner
@@ -684,7 +738,7 @@ async function asistente(previa, empieza = 0) {
     app.className = 'alta';
     app.innerHTML = `<header><button id="atras">← ${paso ? 'Atrás' : 'Salir'}</button><p>Paso ${paso + 1} de ${pasos.length}</p></header>
     <div class="progreso"><span style="width:${100 * (paso + 1) / pasos.length}%"></span></div>
-    <form id="asis"><h1>${typeof pasos[paso][0] === 'string' ? pasos[paso][0] : pasos[paso][0]()}</h1>${pasos[paso][1]()}<button class="boton">${paso < pasos.length - 1 ? 'Siguiente' : previa ? 'Guardar cambios' : 'Enviar'}</button></form>`;
+    <form id="asis"><h1>${typeof pasos[paso][0] === 'string' ? pasos[paso][0] : pasos[paso][0]()}</h1>${pasos[paso][1]()}<button class="boton">${paso < pasos.length - 1 ? 'Siguiente' : previa ? 'Guardar cambios' : faltaNutri() ? 'Completar mis datos' : 'Enviar'}</button></form>`;
     const ir = n => { recoger(); paso = n; dibujar(); apunta(); scrollTo(0, 0); };
     $('#atras').onclick = () => paso ? ir(paso - 1) : previa ? pintar() : entrada();
     $('#asis').onsubmit = e => {
@@ -692,10 +746,20 @@ async function asistente(previa, empieza = 0) {
       if (falla()) return;
       if (paso === 2 && $('#otro').value.trim()) $('#mete').click(); // lo que quedó escrito sin pulsar Añadir
       if (paso < pasos.length - 1) return ir(paso + 1);
+      if (!previa) {
+        if ($('#cod')?.value.trim()) return conBoton(e.target.querySelector('#aplica'), comprobar); // escrito sin pulsar Aplicar: antes de enviar, que vea el precio
+        if (faltaNutri()) return ir(1);
+      }
       recoger();
       conBoton(e.target.querySelector('.boton'), async () => {
-        const {web, ...casa} = c, r = await pedir({a: previa ? 'casa' : 'alta', tipo: plan, casa, web});
-        if (previa) { if (c.personas.length !== previa.personas.length || c.personas.some((p, i) => p.n !== previa.personas[i].n)) { S.persona = '1'; S.borr = {}; if (S.ses) { S.ses = null; guardarBorrador(); } } recibir(r); pintar(); miCasa(); const quitados = S.d.semanas.some(x => x.dias.flat().some(m => m.revision || m.revisar)); toast(quitados ? `Guardado. Hay comidas que ya no encajan con ${sois('lo que comes', 'lo que coméis')}: elige otras en tu menú.` : 'Guardado y aplicado a tus menús.', true); } else { altaGuardada.poner(null); gracias(); }
+        const {web, ...casa} = c;
+        let r;
+        try { r = await pedir({a: previa ? 'casa' : 'alta', tipo: plan, casa, web, ...(previa ? {} : {tarifa, precio: precio(elegida()), codigos: elegida().codigo ? suyos() : []})}); } catch (x) {
+          if (previa && x.viejo) { recibir(await pedir({a: 'datos'})); asistente(S.d.casa); scrollTo(0, 0); }
+          if (!previa && x.viejo) { try { const r = await (await fetch(API)).json(); if (r.ok) ponerConfig(r); } catch { /* se queda como está */ } await probar(suyos()).catch(() => cod = null); dibujar(); apunta(); }
+          throw x;
+        }
+        if (previa) { if (c.personas.length !== previa.personas.length || c.personas.some((p, i) => p.n !== previa.personas[i].n)) { S.persona = '1'; S.borr = {}; if (S.ses) { S.ses = null; guardarBorrador(); } } recibir(r); pintar(); miCasa(); const quitados = S.d.semanas.some(x => x.dias.flat().some(m => m.revision || m.revisar)); toast(quitados ? `Guardado. Hay comidas que ya no encajan con ${sois('lo que comes', 'lo que coméis')}: elige otras en tu menú.` : 'Guardado y aplicado a tus menús.', true); } else { const t = elegida(); altaGuardada.poner(null); gracias(`${PLANES[plan][1]}, ${tarifa.toLowerCase()}: ${euros(precio(t))}`); }
       });
     };
     $$('.alergia').forEach(b => b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); vetosAlta(); });
@@ -709,6 +773,18 @@ async function asistente(previa, empieza = 0) {
       c.personas = c.personas.slice(0, maxP());
       $$('[data-plan]').forEach(x => x.setAttribute('aria-pressed', x === b));
     });
+    if (paso === 4) {
+      $$('.tarifa').forEach(b => b.onclick = () => {
+        if (b.dataset.pl === 'Nutricion' && c.personas.length > 3) return toast('Nutrición es para 3 personas como máximo. Para más, elige Organización o quita a alguien en el paso 2.');
+        const v = $('#cod')?.value; plan = b.dataset.pl; tarifa = b.dataset.ca; dibujar(); if ($('#cod')) $('#cod').value = v;
+        $(`[data-pl=${plan}][data-ca=${tarifa}]`).focus({preventScroll: true});
+      });
+      if ($('#aplica')) {
+        $('#aplica').onclick = e => conBoton(e.target, comprobar);
+        $('#cod').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#aplica').click(); } };
+      }
+      $$('[data-sin]').forEach(b => b.onclick = () => conBoton(b, async () => { await probar(suyos().filter((_, i) => i !== Number(b.dataset.sin))); dibujar(); apunta(); }));
+    }
     if (paso === 1) {
       if ($('#otraP')) $('#otraP').onclick = () => $('#mas').click();
       $('#mas').onclick = () => { recoger(); if (c.personas.length < maxP()) c.personas.push(previa ? {n: ''} : {}); dibujar(); };
@@ -737,10 +813,11 @@ async function asistente(previa, empieza = 0) {
   }
   dibujar();
 }
+const pila = v => { const l = String(v || '').trim().split(/\s+/); return /^m\.?[ªº]\.?$/i.test(l[0]) && l[1] ? l[0] + ' ' + l[1] : l[0]; }; // «Mª Carmen López» es «Mª Carmen»
 const trocear = t => String(t || '').split(',').map(x => x.trim()).filter(Boolean);
-function gracias() {
+function gracias(elegido) {
   app.className = 'entrada';
-  app.innerHTML = `<p class="fiesta">🎉</p><h1>¡Lo tengo!</h1><p>Reviso tus datos y te mando tu usuario y tu PIN por WhatsApp.</p><button class="boton" id="fin">Volver al inicio</button>`;
+  app.innerHTML = `<p class="fiesta">🎉</p><h1>¡Lo tengo!</h1><p><b>${esc(elegido)}</b></p><p>Reviso tus datos y te mando tu usuario y tu PIN por WhatsApp.</p><button class="boton" id="fin">Volver al inicio</button>`;
   $('#fin').onclick = () => entrada(); scrollTo(0, 0);
 }
 
@@ -751,16 +828,17 @@ async function refrescar() {
   refrescando = true;
   try {
     const antes = S.d.semanas.map(s => s.lunes).join();
-    recibir(await pedir({a: 'datos'}));
-    if (antes !== S.d.semanas.map(s => s.lunes).join() || S.ultimo) irAHoy();
+    recibir(await pedir({a: 'datos'})); S.sinRed = false;
+    if (antes !== S.d.semanas.map(s => s.lunes).join() || S.ultimo) irAHoy(); else cambiaDia();
     S.ultimo = false;
     // No se repinta si la persona está escribiendo, leyendo una receta o en otra pantalla
     if (app.className === 'dentro' && !document.querySelector('dialog[open]') && !S.hist && !$('.lista') && !['diario', 'progreso', 'avisos'].includes(S.vista) && !S.entreno && !(S.vista === 'entrenos' && (S.ses || S.ejer || S.cross || S.marcaF || S.marcaV || $('#cierraS'))) && $('nav [aria-current]') && !$('details[open]') && !$('#vista form :focus') && ![...$$('#nuevo input,#nuevo textarea,#gusto input')].some(x => x.value)) pintar();
-  } catch { /* se queda lo último guardado */ } finally { setTimeout(() => refrescando = false, 15000); }
+  } catch { if (!navigator.onLine && !S.sinRed) { S.sinRed = true; toast('Sin conexión: ves lo último guardado.'); } } finally { setTimeout(() => refrescando = false, 15000); }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.cargado > 6e4) refrescar(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; diaNuevo(true); if (Date.now() - S.cargado > 6e4) refrescar(); });
 
 (function empezar() {
+  if (!DEMO && API && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // para abrir sin cobertura
   if (S.ir) history.replaceState(null, '', location.pathname);
   document.title = CONFIG.nombre;
   if (!DEMO && !API) { app.innerHTML = '<p class="cargando">Falta poner tu URL en config.js</p>'; return; }
