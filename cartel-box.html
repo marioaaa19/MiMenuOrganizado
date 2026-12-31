@@ -37,13 +37,13 @@ body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--t);backg
 .fun li{background:var(--m);color:var(--t);border-radius:6mm;padding:3.6mm 4.4mm;height:31.5mm;font-size:5.3mm;line-height:1.05}
 .fun i{display:block;font-style:normal;font-size:6.6mm;line-height:1;margin-bottom:1.5mm}
 .fun small{display:block;font-size:3.9mm;font-weight:400;line-height:1.22;letter-spacing:0;margin-top:1.2mm}
-.serv{left:14mm;top:215mm;height:68mm;width:112mm;display:grid;grid-template-rows:1fr 1fr;gap:3.6mm}
-.serv div{position:relative;border-radius:6mm;padding:3mm 6mm;font-size:8.4mm;line-height:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.serv{left:14mm;top:215mm;height:68mm;width:112mm;display:grid;grid-template-rows:1fr 1fr 13mm;gap:2.6mm}
+.serv div{position:relative;border-radius:6mm;padding:2mm 6mm;font-size:7.4mm;line-height:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .serv .o{background:#c23c1c}.serv .n{background:var(--h)}
-.serv span{display:block;font-size:4.7mm;font-weight:400;line-height:1.22;letter-spacing:0;margin-top:1.8mm}
-.serv b{position:absolute;right:5mm;top:4mm;padding:1.3mm 3.2mm;border-radius:9mm;background:var(--l);color:var(--t);font-size:5mm;line-height:1.1}
+.serv span{display:block;font-size:4.4mm;font-weight:400;line-height:1.2;letter-spacing:0;margin-top:1.2mm}
 .qr{right:14mm;top:215mm;height:68mm;width:66mm;background:#fff;color:var(--t);border-radius:8mm;padding:3.4mm 6mm;text-align:center}
 .qr h2{font-size:5.8mm;line-height:1;margin-bottom:.6mm}
+.serv .cod{display:flex;align-items:center;gap:3mm;border-radius:5mm;padding:0 5mm;background:var(--l);color:var(--t)}.serv .cod i{font-style:normal;font-size:8mm;line-height:1}.serv .cod span{margin:0;font-size:3.6mm}.serv .cod b{display:block;font-size:5mm;line-height:1.1}
 #qr{width:100%;aspect-ratio:1;display:grid;place-items:center;font-size:5mm}
 #qr svg{display:block;width:100%;height:100%}
 .pie{left:14mm;right:14mm;bottom:4.6mm;display:flex;justify-content:space-between;gap:6mm;font-size:3.9mm;font-weight:400;letter-spacing:0}
@@ -56,7 +56,7 @@ body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--t);backg
   <h1>Tu cartel para el box</h1>
   <p id="estado" role="status"></p>
   <label id="lurl" hidden>Dirección de tu página info.html<input type="url" id="url" placeholder="https://tuusuario.github.io/turepositorio/info.html"></label>
-  <label><input type="checkbox" id="precio" checked> Mostrar «20 € al mes»</label>
+  <label><input type="checkbox" id="precio" checked> Mostrar «Pide el código de descuento del box». Quítalo si el local no tiene código</label>
   <button id="imprimir" disabled>Imprimir o guardar en PDF</button>
   <p>Papel A4, sin márgenes y con «Gráficos de fondo» activado.</p>
 </div>
@@ -76,8 +76,9 @@ body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--t);backg
     <li><i>🏋️</i>Tu rutina<small>Hecha para ti. Es un extra, aparte de la cuota</small></li>
   </ol>
   <div class="serv">
-    <div class="o">Organización<span>Menú y lista de la compra para casa. Entrenos y marcas, incluidos.</span><b id="pre">20 € al mes</b></div>
+    <div class="o">Organización<span>Menú y lista de la compra para casa. Entrenos y marcas, incluidos.</span></div>
     <div class="n">Nutrición<span>Lo anterior, con calorías, macros y seguimiento para tu objetivo.</span></div>
+      <p class="cod" id="pre"><i>🎟️</i><span><b>Pide el código de descuento del box</b>No vale en la oferta anual de Organización</span></p>
   </div>
   <div class="qr"><h2>Escanéame</h2><div id="qr">Aquí sale tu QR</div></div>
   <p class="pie"><span>Mario, Técnico Superior en Dietética</span><span id="corta"></span></p>
