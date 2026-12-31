@@ -6,12 +6,12 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#32173a">
 <title>Mi Menú Organizado</title>
-<meta name="claude:search" content="Web móvil para clientes de un servicio de menús semanales: el día de hoy en grande, la semana en miniatura, lista de la compra con ticks, despensa y observaciones con cuenta atrás. Con plan de Nutrición añade calorías y macros, diario y progreso. Muestra casas de ejemplo.">
+<meta name="claude:search" content="Web móvil para clientes de un servicio de menús semanales: el día de hoy en grande, la semana en miniatura, lista de la compra con ticks, despensa y observaciones con cuenta atrás. Con plan de Nutrición añade calorías y macros, diario y progreso.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=410">
+<link rel="stylesheet" href="style.css?v=420">
 <script>try { if (JSON.parse(localStorage.getItem('menu_tema')) === 'oscuro') { document.documentElement.dataset.tema = 'oscuro'; document.querySelector('meta[name=theme-color]').content = '#17101b'; } document.documentElement.dataset.tam = JSON.parse(localStorage.getItem('menu_tam')) || 'normal'; } catch { /* claro */ }</script>
 </head>
 <body>
@@ -21,14 +21,15 @@ addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && 
 <p id="toast" role="status"></p>
 <noscript>Activa JavaScript para ver tu menú.</noscript>
 <script src="config.js"></script>
-<script src="demo.js?v=410"></script>
-<script src="gimnasio.js?v=410"></script>
-<script src="crossfit.js?v=410"></script>
-<script src="sustituir.js?v=410"></script>
-<script src="raciones.js?v=410"></script>
-<script src="suplementos.js?v=410"></script>
-<script src="novedades.js?v=410"></script>
-<script src="ayuda.js?v=410"></script>
-<script src="script.js?v=410"></script>
+<script src="gimnasio.js?v=420"></script>
+<script src="crossfit.js?v=420"></script>
+<script src="sustituir.js?v=420"></script>
+<script src="raciones.js?v=420"></script>
+<script src="suplementos.js?v=420"></script>
+<script src="novedades.js?v=420"></script>
+<script src="ayuda.js?v=420"></script>
+<script src="script.js?v=420"></script>
+<script>// Si falta algún archivo, por ejemplo mientras se sube una versión nueva, se dice en vez de dejar la pantalla en blanco
+if (!document.getElementById('app').innerHTML) document.getElementById('app').innerHTML = '<p class="cargando">La app se está actualizando. Prueba otra vez en unos minutos.<br><br><button class="boton" onclick="location.reload()">Volver a probar</button></p>';</script>
 </body>
 </html>
