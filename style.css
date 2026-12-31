@@ -557,3 +557,34 @@ h1+.suelto,.macros+.suelto{border:0}
 .todosS .chip{background:var(--menta)}
 .ojoS{font-style:normal;font-weight:800;color:var(--tomate)}#vista .opcion .ojoS{font-size:inherit}
 .alto{text-align:center}.alto i{font-size:3.4rem}
+
+/* 4.0 · Tarifas en el último paso del alta */
+.tarifas{margin-top:14px}
+.tarifas summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px;min-height:56px;padding:10px 16px;border-radius:18px;background:var(--panel);color:#fff;cursor:pointer;list-style:none}
+.tarifas summary::-webkit-details-marker{display:none}
+.tarifas summary span::after{content:' ▾'}.tarifas:not([open]) summary span::after{content:' ▸'}
+.tarifas summary b{color:var(--limon)}
+.compara{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(5,auto);gap:8px;margin-top:10px}
+.compara section{display:grid;grid-row:span 5;grid-template-rows:subgrid;min-width:0;padding:0 7px 7px;border:3px solid var(--raya);border-radius:22px;background:var(--tarjeta)}
+.compara .mia{border-color:var(--hoja);background:var(--menta)}
+.compara .senal{min-height:32px;margin:0 -7px;padding:4px;border-radius:16px 16px 0 0;font-weight:800;text-align:center}
+.compara .mia .senal{background:var(--verde);color:#fff}
+.compara .cab{padding:0 4px}
+.compara h2{margin:0;font-size:min(1.15rem,4.7vw);line-height:1.15;overflow-wrap:anywhere}
+.compara h2 i{display:block;font-size:1.8rem;font-style:normal}
+.compara .cab p{margin:4px 0 0;font-size:.85rem;line-height:1.25}
+.tarifa{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;padding:10px;border:3px solid var(--raya2);border-radius:16px;background:var(--tarjeta);color:inherit;text-align:left;line-height:1.2}
+.tarifa span{font-weight:800}
+.tarifa b{font-size:1.55rem;line-height:1.1;color:var(--tomate)}
+.tarifa s{font-size:1rem;font-weight:400;color:var(--suave)}
+.tarifa small{font-size:.8rem}
+.tarifa em{white-space:nowrap;margin-top:3px;padding:2px 8px;border-radius:99px;background:var(--limon);color:var(--oscuro);font-size:.78rem;font-style:normal;font-weight:800}
+.tarifa[aria-pressed=true]{border-color:var(--verde);background:var(--verde);color:#fff}
+.tarifa[aria-pressed=true] span::before{content:'✓ '}
+.tarifa[aria-pressed=true] b,.tarifa[aria-pressed=true] s{color:#fff}
+.tarifa:disabled{opacity:.6}
+.codigo{margin:6px 0 14px}
+.codigos{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:6px}
+.codigos li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 2px 14px;border-radius:16px;background:var(--menta)}
+.codigos span{min-width:0;overflow-wrap:anywhere}
+.codigos button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-weight:800}
