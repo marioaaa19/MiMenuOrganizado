@@ -506,7 +506,7 @@ const vetosCasa = () => S.hist ? null : contextoCasa(); // qué está bloqueado 
 function contextoCasa() {
   const d = S.d.sustituir;
   if (!d) return null;
-  if (!ctxS || ctxS.d !== d || ctxS.casa !== S.d.casa || ctxS.platos !== S.platos || ctxS.op !== S.d.opiniones) ctxS = {d, casa: S.d.casa, platos: S.platos, op: S.d.opiniones, c: SUST.preparar({...d, platos: S.platos || [], habituales: [...(S.d.casa.platos || []), ...opinados('si')], comen: S.d.semanas.flatMap(s => s.dias.flat().flatMap(m => [m.ingredientes, ...(m.raciones || []).map(r => r.cant)])).filter(Boolean), personas: S.d.casa.personas, no_comen: S.d.casa.no_comen, nutri: nutri()})};
+  if (!ctxS || ctxS.d !== d || ctxS.casa !== S.d.casa || ctxS.platos !== S.platos || ctxS.op !== S.d.opiniones) ctxS = {d, casa: S.d.casa, platos: S.platos, op: S.d.opiniones, c: SUST.preparar({...d, platos: S.platos || [], habituales: [...(S.d.casa.platos || []), ...trocear(S.d.casa.preferidos), ...opinados('si')], comen: S.d.semanas.flatMap(s => s.dias.flat().flatMap(m => [m.ingredientes, ...(m.raciones || []).map(r => r.cant)])).filter(Boolean), personas: S.d.casa.personas, no_comen: S.d.casa.no_comen, nutri: nutri()})};
   return ctxS.c;
 }
 function sustContexto() { const c = vetosCasa(); return c && c.motivo !== 'no' ? c : null; }
