@@ -602,3 +602,12 @@ h1+.suelto,.macros+.suelto{border:0}
 .repaso .pie .dos{gap:8px}
 .repaso .pie .dos .boton{margin-top:8px;padding:12px 6px;font-size:1rem}
 .gustos .chip{overflow-wrap:anywhere}
+/* Ideas y errores */
+.ideasV .chip{background:var(--menta)}.ideasV .chip[aria-pressed=true]{background:var(--verde)}
+.opcion strong{font-size:1.15rem;white-space:nowrap}
+.ideasV h3{margin:22px 0 8px}
+.ideas{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ideas li{border:2px solid var(--raya);border-radius:16px;padding:10px 14px;overflow-wrap:anywhere}
+.ideas b{display:block;font-size:.95rem}.ideas p{margin:8px 0 0;font-weight:800}
+/* Seis pestañas en Organización: «Observaciones» necesita más sitio que las demás */
+nav:has([data-v=observaciones]):has(:nth-child(6)) button{flex:1 1 auto}
