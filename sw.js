@@ -1,6 +1,6 @@
 // Recibe los recordatorios aunque la web esté cerrada y guarda los archivos de la app para abrirla sin cobertura.
 // Aquí solo hay archivos públicos de la web. Tu menú se guarda aparte, en el propio móvil.
-const CAJA = 'mi-menu-400', RAIZ = self.registration.scope;
+const CAJA = 'mi-menu-420', RAIZ = self.registration.scope;
 async function llenar() {
   const r = await fetch(RAIZ, {cache: 'no-cache'});
   if (!r.ok) return;
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const caja = await caches.open(CAJA), hay = await caja.match(clave) || await caja.match(clave, {ignoreSearch: true});
     if (!hay) return red;
-    return Promise.race([red.catch(() => hay), new Promise(ok => setTimeout(() => ok(hay), 4000))]);
+    return Promise.race([red.then(r => r.ok ? r : hay).catch(() => hay), new Promise(ok => setTimeout(() => ok(hay), 4000))]);
   })());
 });
 self.addEventListener('push', e => {
