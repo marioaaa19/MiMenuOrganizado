@@ -1,9 +1,7 @@
 // La URL de tu Apps Script va en config.js, no aquí: este archivo se puede reemplazar sin perder nada.
 const API = String(window.MI_URL || '').trim();
 
-// Con ?demo se ve una casa de ejemplo (demo.js), y con ?demo=nutricion, la del plan de Nutrición.
 const Q = new URLSearchParams(location.search);
-const DEMO = Q.has('demo') || !!window.SOLO_DEMO;
 const DIAS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const ALERGIAS = ['Gluten', 'Lactosa', 'Huevo', 'Frutos secos', 'Cacahuete', 'Pescado', 'Marisco', 'Soja', 'Sésamo', 'Mostaza', 'Apio', 'Sulfitos', 'Altramuces', 'Proteína de leche'];
@@ -23,9 +21,9 @@ const app = document.querySelector('#app');
 const $ = s => app.querySelector(s), $$ = s => [...app.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const plano = v => String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-const guardado = { // en modo ejemplo no se guarda nada en el móvil
-  leer(k) { try { return DEMO ? null : JSON.parse(localStorage.getItem('menu_' + k)); } catch { return null; } },
-  poner(k, v) { try { if (!DEMO) localStorage.setItem('menu_' + k, JSON.stringify(v)); } catch { /* sin espacio */ } },
+const guardado = {
+  leer(k) { try { return JSON.parse(localStorage.getItem('menu_' + k)); } catch { return null; } },
+  poner(k, v) { try { localStorage.setItem('menu_' + k, JSON.stringify(v)); } catch { /* sin espacio */ } },
   borrar() { try { ['t', 'datos', 'ticks', 'sesion', 'quien'].forEach(k => localStorage.removeItem('menu_' + k)); } catch { /* nada */ } }
 };
 let avisoT;
@@ -35,7 +33,6 @@ function toast(texto, bien) {
   clearTimeout(avisoT); avisoT = setTimeout(() => t.className = '', 3500);
 }
 async function pedir(cuerpo) {
-  if (DEMO) return window.responderDemo(cuerpo);
   let r;
   const lee = ['entrar', 'datos', 'semana', 'platos'].includes(cuerpo.a); // repetir una lectura no cambia nada en la hoja
   for (let vez = 0; ; vez++) {
@@ -336,7 +333,7 @@ function mandarTicks(espera = 1200) {
   clearTimeout(ticksT);
   ticksT = setTimeout(async () => {
     const lote = {...S.ticks};
-    if (mandando || !S.t && !DEMO || !Object.keys(lote).length) return;
+    if (mandando || !S.t || !Object.keys(lote).length) return;
     mandando = true;
     let bien = false;
     try {
@@ -553,7 +550,7 @@ const instalada = () => matchMedia('(display-mode:standalone)').matches || navig
 const puedeAvisar = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const yoUsuario = () => String(guardado.leer('usuario') || '').toLowerCase();
 async function suscripcion() {
-  if (DEMO || !puedeAvisar()) return null;
+  if (!puedeAvisar()) return null;
   const reg = await navigator.serviceWorker.getRegistration('./');
   return reg ? reg.pushManager.getSubscription() : null;
 }
@@ -569,7 +566,6 @@ async function repasarMovil() { // el navegador puede cambiar la dirección del 
   try { const m = guardado.leer('movil'), s = m && m.quien === yoUsuario() && await suscripcion(); if (s && s.endpoint !== m.direccion) await mandarMovil(s); } catch { /* se intenta otro día */ }
 }
 async function activarMovil() {
-  if (DEMO) throw new Error('En el ejemplo no se mandan avisos.');
   const permiso = await Notification.requestPermission(); // tiene que ir justo después del toque
   if (permiso !== 'granted') { verAvisos(); throw new Error('No has dado permiso para los avisos.'); }
   await navigator.serviceWorker.register('sw.js');
@@ -592,9 +588,9 @@ async function verAvisos() {
   if (S.vista !== 'avisos' || !$('#vista')) return;
   const activo = sub && r.moviles > 0 && Notification.permission === 'granted';
   const estado = activo ? '<p class="hecho">✅ Avisos activados en este móvil</p><button class="boton claro" id="prueba">Enviarme una prueba</button><button class="boton claro" id="apagar">Apagar en este móvil</button>'
-    : esIphone && !instalada() && !DEMO ? '<p class="nota"><b>Primero, pon la app en tu pantalla de inicio</b>En Safari, toca Compartir y luego «Añadir a pantalla de inicio». Ábrela desde ahí y vuelve a ⚙️ Recordatorios.</p>'
-    : !DEMO && (!puedeAvisar() || !CONFIG.clavePush) ? '<p class="nota"><b>Este navegador no permite avisos</b>Prueba con Chrome en Android o con Safari en iPhone, con iOS 16.4 o posterior.</p>'
-    : !DEMO && Notification.permission === 'denied' ? '<p class="nota"><b>Los avisos están bloqueados</b>Actívalos en los ajustes del móvil, en las notificaciones de esta app, y vuelve aquí.</p>'
+    : esIphone && !instalada() ? '<p class="nota"><b>Primero, pon la app en tu pantalla de inicio</b>En Safari, toca Compartir y luego «Añadir a pantalla de inicio». Ábrela desde ahí y vuelve a ⚙️ Recordatorios.</p>'
+    : !puedeAvisar() || !CONFIG.clavePush ? '<p class="nota"><b>Este navegador no permite avisos</b>Prueba con Chrome en Android o con Safari en iPhone, con iOS 16.4 o posterior.</p>'
+    : Notification.permission === 'denied' ? '<p class="nota"><b>Los avisos están bloqueados</b>Actívalos en los ajustes del móvil, en las notificaciones de esta app, y vuelve aquí.</p>'
     : '<button class="boton verde" id="activar">🔔 Activar en este móvil</button>';
   const uno = (k, emoji, titulo, texto) => `<label class="item aviso"><i>${emoji}</i><span><b>${titulo}</b>${texto}</span><input type="checkbox" data-r="${k}" ${r[k] ? 'checked' : ''}></label>`;
   $('#vista').innerHTML = `<h1 class="tit">Recordatorios</h1>${estado}
@@ -659,11 +655,9 @@ function miCasa() {
   <p><b>Platos habituales</b> ${esc(c.platos.join(', ') || 'Ninguno todavía')}</p></section>
   <button class="boton" id="editar">Cambiar estos datos</button>
   ${CONFIG.whatsapp ? `<a class="boton claro" href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener">Escribirme por WhatsApp</a>` : ''}
-  ${DEMO ? `<button class="boton claro" id="otra">Ver el ejemplo de ${nutri() ? 'Organización' : 'Nutrición'}</button>` : ''}
   <button class="boton claro" id="noved">✨ Novedades de la app</button>
   <button class="boton claro" id="salir">Cerrar sesión</button>`;
   $('#noved').onclick = () => verNovedades(true);
-  if (DEMO) $('#otra').onclick = () => { S.d = null; recibir(window.responderDemo({a: 'cambiar'})); S.vista = 'menu'; irAHoy(); pintar(); scrollTo(0, 0); };
   $('#editar').onclick = () => asistente(c);
   $('#salir').onclick = e => conBoton(e.target, async () => {
     try { const s = await suscripcion(); if (s) { await mandarMovil(s, true).catch(() => {}); await s.unsubscribe(); } } catch { /* se cierra igual */ }
@@ -679,8 +673,8 @@ const PLANES = {Organizacion: ['🗓️', 'Organización', 'Menú y compra para 
 const CADA = {Mensual: ['Mes a mes', 1], Trimestral: ['3 meses', 3], Anual: ['1 año', 12]};
 const euros = n => (n % 1 ? n.toLocaleString('es-ES', {minimumFractionDigits: 2, maximumFractionDigits: 2}) : n) + '\u00a0€';
 const altaGuardada = { // lo escrito en el alta aguanta si el móvil recarga la página; se borra al enviarla o al cerrar la pestaña
-  leer() { try { return DEMO ? null : JSON.parse(sessionStorage.getItem('menu_alta')); } catch { return null; } },
-  poner(v) { try { if (!DEMO) v ? sessionStorage.setItem('menu_alta', JSON.stringify(v)) : sessionStorage.removeItem('menu_alta'); } catch { /* sin espacio */ } }
+  leer() { try { return JSON.parse(sessionStorage.getItem('menu_alta')); } catch { return null; } },
+  poner(v) { try { v ? sessionStorage.setItem('menu_alta', JSON.stringify(v)) : sessionStorage.removeItem('menu_alta'); } catch { /* sin espacio */ } }
 };
 async function asistente(previa, empieza = 0) {
   const borr = previa ? null : altaGuardada.leer(), pedido = {nutricion: 'Nutricion', organizacion: 'Organizacion'}[plano(Q.get('alta') || '')];
@@ -690,7 +684,7 @@ async function asistente(previa, empieza = 0) {
   if (!previa && plan === 'Nutricion') c.personas = borr ? c.personas.slice(0, 3) : [{}];
   if (previa) c.personas.forEach(p => p.pesoAntes = p.peso);
   const esNutri = () => plan === 'Nutricion', uno = () => c.personas.length === 1, sois = (una, varias) => uno() ? una : varias, maxP = () => esNutri() ? 3 : 12;
-  if (!DEMO && (!CONFIG.platos.length || !previa && !BASE.length)) fetch(API).then(r => r.json()).then(r => { if (r.ok) { ponerConfig(r); if ((paso === 2 || paso === 4) && app.className === 'alta') dibujar(); vetosAlta(); } }).catch(() => {});
+  if ((!CONFIG.platos.length || !previa && !BASE.length)) fetch(API).then(r => r.json()).then(r => { if (r.ok) { ponerConfig(r); if ((paso === 2 || paso === 4) && app.className === 'alta') dibujar(); vetosAlta(); } }).catch(() => {});
   const chip = (v, si, clase = '') => `<button type="button" class="chip ${clase}" data-v="${esc(v)}" aria-pressed="${!!si}">`;
   const pasos = [
     ['¿Quién eres?', () => `${previa ? '' : `<p class="rotulo">¿Qué buscas?</p><div class="planes"><button type="button" data-plan="Organizacion" aria-pressed="${plan === 'Organizacion'}"><i>🗓️</i><b>Organizar la semana</b>Menú y compra para toda la casa</button><button type="button" data-plan="Nutricion" aria-pressed="${esNutri()}"><i>🎯</i><b>Plan de Nutrición</b>Con calorías, macros y objetivo</button></div>`}<label>Tu nombre<input name="nombre" required maxlength="60" autocomplete="name" value="${esc(c.nombre)}"></label>
@@ -854,7 +848,7 @@ function gracias(elegido) {
 // ---------- Arranque ----------
 let refrescando = false;
 async function refrescar() {
-  if (refrescando || !S.t && !DEMO || !S.d) return;
+  if (refrescando || !S.t || !S.d) return;
   refrescando = true;
   try {
     const antes = S.d.semanas.map(s => s.lunes).join();
@@ -868,12 +862,12 @@ async function refrescar() {
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; diaNuevo(true); if (Date.now() - S.cargado > 6e4) refrescar(); });
 
 (function empezar() {
-  if (!DEMO && API && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // para abrir sin cobertura
+  if (API && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); // para abrir sin cobertura
   if (S.ir) history.replaceState(null, '', location.pathname);
   document.title = CONFIG.nombre;
-  if (!DEMO && !API) { app.innerHTML = '<p class="cargando">Falta poner tu URL en config.js</p>'; return; }
+  if (Q.has('demo')) return location.replace('info.html'); // los enlaces antiguos al ejemplo llevan a la página de venta
+  if (!API) { app.innerHTML = '<p class="cargando">Falta poner tu URL en config.js</p>'; return; }
   if (Q.has('alta')) return asistente(null);
-  if (DEMO) { recibir(window.responderDemo({a: 'datos'})); irAHoy(); pintar(); return avisarNovedades(); }
   S.d = S.t && guardado.leer('datos');
   if (S.d && S.d.tipo) { irAHoy(); S.vista = destino(); pintar(); avisarNovedades(); refrescar(); mandarTicks(0); repasarMovil(); return; }
   S.d = null;
