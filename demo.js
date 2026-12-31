@@ -691,6 +691,7 @@ const PLATERIA = function () {
     const D = p.a === 'cambiar' ? (actual = actual.tipo === 'Nutricion' ? DO : N) : actual, seg = D.seguimiento, hoyT = p.fecha || iso(hoy), mio = x => x.n === p.persona && x.fecha === hoyT;
     const kcal = d => { const a = ACT.find(x => x[0] === d.tipo), e = a[3].find(x => x[0] === (d.esp || '')) || a[3][0]; return String(Math.round(e[1] * (seg.personas.find(x => x.n === p.persona)?.peso || 65) * d.minutos / 60)); };
     if (p.a === 'platos') return {ok: true, platos: losPlatos()};
+    if (p.a === 'codigo') { const l = [...new Set(p.codigos.map(plano))]; if (l.some(x => !['amigo', 'crossfit'].includes(x))) throw new Error('En el ejemplo, prueba con AMIGO o CROSSFIT.'); return {ok: true, codigos: l.map(x => ({c: x.toUpperCase(), amigo: x === 'amigo'})), precios: [['Organizacion', 'Mensual', 17], ['Organizacion', 'Trimestral', 45], ['Nutricion', 'Mensual', 30], ['Nutricion', 'Trimestral', 80], ['Nutricion', 'Anual', 264]].map(([plan, cada, precio]) => ({plan, cada, precio: precio - (l.length > 1 ? plan === 'Nutricion' ? 5 : 2 : 0)}))}; }
     if (p.a === 'pedir') D.pedido = true;
     if (p.a === 'visto') {
       const m = D.semanas.find(x => x.lunes === p.semana).dias.flat().find((x, i, l) => x.comida === p.comida && x.plato === p.plato), c = SUST.preparar({...D.sustituir, vistos: [], platos: [], personas: D.casa.personas, no_comen: D.casa.no_comen, nutri: false}), r = SUST.revisarPlato(c, m), mal = SUST.noVale(c, r), k = SUST.claveVisto(m.plato, r.malo);
