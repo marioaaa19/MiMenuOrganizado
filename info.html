@@ -46,10 +46,6 @@ h1 em{display:block;font-style:normal;color:var(--limon)}
 .portada .movil{width:min(320px,86%);height:380px;margin:0 auto;border-bottom:0;border-radius:38px 38px 0 0}
 .portada .movil img{border-radius:29px 29px 0 0}
 
-.ejemplos{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
-.ejemplos p{grid-column:1/-1;font-weight:800}
-.ejemplos .boton{padding:14px 6px}
-
 /* Pasos */
 .pasos{display:grid;gap:26px}
 .pasos li{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start}
@@ -65,7 +61,16 @@ h1 em{display:block;font-style:normal;color:var(--limon)}
 .etiqueta{display:inline-block;margin-bottom:12px;padding:6px 14px;border-radius:99px;background:var(--tinta);color:#fff;font-weight:800}
 .oscuro .etiqueta{background:var(--limon);color:var(--tinta)}
 .oscuro .movil{border-color:#6d4a7c;background:#6d4a7c}
-.prueba{max-width:440px;margin:22px auto 0}
+.videos{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:0 auto 34px;text-align:center}
+.videos a{position:relative;display:block;border-radius:24px;overflow:hidden;background:#1d0b23}
+.videos a:after{content:"";position:absolute;inset:auto 0 10px;margin:auto;width:46px;height:46px;border-radius:50%;background:var(--limon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2332173a' d='M8 5v14l11-7z'/%3E%3C/svg%3E") center/28px no-repeat;box-shadow:0 4px 18px #0006}
+.videos img{width:100%}
+.videos p{margin-top:10px;font-weight:800;font-size:1.1rem;line-height:1.25}
+#cine{border:0;padding:0;margin:auto;width:min(100vw,calc((100dvh - 80px)*9/16));max-width:none;max-height:none;background:none;color:#fff;overflow:visible}
+#cine::backdrop{background:#1d0b23f2}
+#cine video{display:block;width:100%;aspect-ratio:9/16;border-radius:18px;background:#1d0b23}
+#cine button{display:block;margin:0 0 10px auto;min-height:48px;padding:0 20px;border:0;border-radius:99px;background:var(--limon);color:var(--tinta);font:800 1.05rem/1 'Bricolage Grotesque',system-ui,sans-serif;cursor:pointer}
+#cine p{padding:14px;text-align:center}
 
 /* Planes */
 .planes{display:grid;gap:18px}
@@ -83,7 +88,6 @@ h1 em{display:block;font-style:normal;color:var(--limon)}
 .precios .fun{background:var(--limon)}.fun b{color:var(--tinta)}
 .preg{margin:20px 0;font-size:1.7rem;line-height:1.1;font-weight:800;color:var(--limon)}
 .preg span{display:block;font-size:1rem;font-weight:400;line-height:1.4;color:#fff;margin-top:6px}
-.plan .oscuro+.boton{margin-top:10px}
 .extras{display:grid;gap:16px;margin-top:30px}
 .extras li{display:flex;gap:14px}
 .extras i{font-size:2rem;line-height:1.1}
@@ -134,7 +138,7 @@ details p{padding:0 40px 18px 0;max-width:40em}
     <h1>¿Qué comemos hoy? <em>Ya está decidido.</em></h1>
     <p class="sub">Te preparo el menú de la semana con tus platos de siempre y te dejo hecha la lista de la compra.</p>
   </div>
-  <div class="ctas"><a class="boton" href="./?alta">Quiero empezar</a><div class="ejemplos"><p>Entra en un ejemplo:</p><a class="boton linea" href="./?demo">Organización</a><a class="boton linea" href="./?demo=nutricion">Nutrición</a></div></div>
+  <div class="ctas"><a class="boton" href="index.html?alta">Quiero empezar</a><a class="boton linea" href="#organizacion">▶ Verlo en vídeo</a></div>
   <div class="movil"><img src="venta-menu.jpg" alt="La app con el desayuno, el almuerzo y la cena de hoy" width="780" height="1400"></div>
 </div></header>
 
@@ -152,24 +156,30 @@ details p{padding:0 40px 18px 0;max-width:40em}
 <section class="menta" id="organizacion"><div class="ancho">
   <p class="etiqueta">🗓️ Organización</p>
   <h2>La semana de toda la casa</h2>
+  <ul class="videos">
+    <li><a href="video-app-organizacion.mp4"><img src="video-app-organizacion.jpg" alt="Ver el vídeo que enseña cómo es la app en Organización" loading="lazy" width="600" height="1067"></a><p>Así es la app</p></li>
+    <li><a href="video-broma-organizacion.mp4"><img src="video-broma-organizacion.jpg" alt="Ver el vídeo de humor de Organización" loading="lazy" width="600" height="1067"></a><p>Y con humor 😄</p></li>
+  </ul>
   <ul class="fotos" tabindex="0" aria-label="Pantallas de Organización">
     <li><div class="movil"><img src="venta-menu.jpg" alt="Menú de hoy con tres comidas" loading="lazy" width="780" height="1400"></div><p>Qué toca hoy, con su receta</p></li>
     <li><div class="movil"><img src="venta-compra.jpg" alt="Lista de la compra con casillas para tachar" loading="lazy" width="780" height="1400"></div><p>La compra, para ir tachando</p></li>
     <li><div class="movil"><img src="venta-cambiar.jpg" alt="Tres opciones para cambiar la cena" loading="lazy" width="780" height="1400"></div><p>¿No te apetece? Cámbialo por otro plato</p></li>
   </ul>
-  <a class="boton oscuro prueba" href="./?demo">Probar el ejemplo de Organización</a>
 </div></section>
 
 <section class="oscuro" id="nutricion"><div class="ancho">
   <p class="etiqueta">🎯 Nutrición</p>
   <h2>Tu objetivo, día a día</h2>
+  <ul class="videos">
+    <li><a href="video-app-nutricion.mp4"><img src="video-app-nutricion.jpg" alt="Ver el vídeo que enseña cómo es la app en Nutrición" loading="lazy" width="600" height="1067"></a><p>Así es la app</p></li>
+    <li><a href="video-broma-nutricion.mp4"><img src="video-broma-nutricion.jpg" alt="Ver el vídeo de humor de Nutrición" loading="lazy" width="600" height="1067"></a><p>Y con humor 😄</p></li>
+  </ul>
   <ul class="fotos" tabindex="0" aria-label="Pantallas de Nutrición">
     <li><div class="movil"><img src="venta-nutricion.jpg" alt="Menú de hoy con las calorías, las proteínas, los hidratos y las grasas" loading="lazy" width="780" height="1400"></div><p>Tus calorías y macros de hoy</p></li>
     <li><div class="movil"><img src="venta-cantidades.jpg" alt="Pasta con atún abierta, con los gramos de cada alimento y sus macros" loading="lazy" width="780" height="1400"></div><p>Los gramos exactos de cada plato</p></li>
     <li><div class="movil"><img src="venta-diario.jpg" alt="Diario con las comidas del día para marcar" loading="lazy" width="780" height="1400"></div><p>Marcas lo que has comido</p></li>
     <li><div class="movil"><img src="venta-progreso.jpg" alt="Gráfica del peso y resumen de los últimos siete días" loading="lazy" width="780" height="1400"></div><p>Y ves cómo avanzas</p></li>
   </ul>
-  <a class="boton prueba" href="./?demo=nutricion">Probar el ejemplo de Nutrición</a>
 </div></section>
 
 <section id="servicios"><div class="ancho">
@@ -186,8 +196,7 @@ details p{padding:0 40px 18px 0;max-width:40em}
       </div>
       <p class="preg">¿Quieres saber el precio?<span>Lo ves en el último paso del alta, antes de enviar nada.</span></p>
       <span class="hueco"></span>
-      <a class="boton oscuro" href="./?alta=organizacion">Quiero Organización</a>
-      <a class="boton linea" href="./?demo">Ver ejemplo</a>
+      <a class="boton oscuro" href="index.html?alta=organizacion">Quiero Organización</a>
     </article>
     <article class="plan n">
       <h3>Nutrición</h3>
@@ -200,8 +209,7 @@ details p{padding:0 40px 18px 0;max-width:40em}
       </div>
       <p class="preg" id="pq">¿Quieres saber el precio?<span>Cuéntame tu objetivo y te lo digo por mensaje.</span></p>
       <span class="hueco"></span>
-      <a class="boton" id="bn" href="./?alta=nutricion">Quiero Nutrición</a>
-      <a class="boton linea" style="margin-top:10px" href="./?demo=nutricion">Ver ejemplo</a>
+      <a class="boton" id="bn" href="index.html?alta=nutricion">Quiero Nutrición</a>
     </article>
   </div>
   <ul class="extras">
@@ -242,12 +250,30 @@ details p{padding:0 40px 18px 0;max-width:40em}
 <section class="final"><div class="ancho">
   <h2>Que la cena de hoy ya esté pensada</h2>
   <p class="sub" style="margin:0 auto">Date de alta en unos minutos y yo me encargo de tu semana.</p>
-  <div class="ctas"><a class="boton" href="./?alta">Quiero empezar</a><a class="boton linea" id="wa2" target="_blank" rel="noopener" hidden>Preguntarme por WhatsApp</a><a class="boton linea" id="ig" target="_blank" rel="noopener" hidden>Escribirme por Instagram</a></div>
-  <p style="margin-top:30px"><a href="./">Ya tengo usuario: entrar</a></p>
+  <div class="ctas"><a class="boton" href="index.html?alta">Quiero empezar</a><a class="boton linea" id="wa2" target="_blank" rel="noopener" hidden>Preguntarme por WhatsApp</a><a class="boton linea" id="ig" target="_blank" rel="noopener" hidden>Escribirme por Instagram</a></div>
+  <p style="margin-top:30px"><a href="index.html">Ya tengo usuario: entrar</a></p>
 </div></section>
 </main>
-<div id="barra"><div><a class="boton" href="./?alta">Quiero empezar</a><a class="boton oscuro" id="wa1" target="_blank" rel="noopener" hidden>WhatsApp</a></div></div>
+<div id="barra"><div><a class="boton" href="index.html?alta">Quiero empezar</a><a class="boton oscuro" id="wa1" target="_blank" rel="noopener" hidden>WhatsApp</a></div></div>
 
+<dialog id="cine" aria-label="Vídeo"><button type="button">Cerrar ✕</button><video controls playsinline preload="none"></video><p hidden>Ahora no se puede ver el vídeo. Prueba en unos minutos.</p></dialog>
+
+<script>
+// Los vídeos solo se descargan al tocarlos. Sin JavaScript, el enlace los abre igual
+(() => {
+  const d = document.getElementById('cine'), v = d.querySelector('video'), mal = d.querySelector('p');
+  if (!d.showModal) return;
+  document.querySelectorAll('.videos a').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault(); mal.hidden = true;
+    v.poster = a.querySelector('img').src; v.src = a.href; d.showModal();
+    const p = v.play(); if (p) p.catch(() => { /* queda el botón de reproducir */ });
+  }));
+  v.addEventListener('error', () => { if (v.getAttribute('src')) mal.hidden = false; });
+  d.addEventListener('close', () => { v.pause(); mal.hidden = true; v.removeAttribute('src'); v.load(); });
+  d.querySelector('button').onclick = () => d.close();
+  d.addEventListener('click', e => { if (e.target === d) d.close(); });
+})();
+</script>
 <script src="config.js"></script>
 <script>
 // Se cambian en config.js, que no se reemplaza al actualizar. PRECIO_NUTRICION ya no se enseña: si está relleno, el botón de Nutrición lleva al alta en vez de a preguntarte
