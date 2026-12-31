@@ -7,16 +7,10 @@
 <title>Mi Menú Organizado: tu semana de comidas, resuelta</title>
 <meta name="description" content="Tu menú de la semana con tus platos de siempre y la lista de la compra hecha. Mira cómo funciona, los dos servicios y las preguntas frecuentes.">
 <meta property="og:title" content="Mi Menú Organizado">
+<meta property="og:image" content="https://marioaaa19.github.io/MiMenuOrganizado/logo.png">
 <meta property="og:description" content="Tu menú de la semana y la lista de la compra, hechos.">
 <link rel="icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
-<script>
-// ===== LO ÚNICO QUE PUEDES QUERER CAMBIAR =====
-const INSTAGRAM = '';         // tu usuario sin @. Vacío = no sale el botón de Instagram
-const PRECIO_NUTRICION = '';  // por ejemplo '30 €'. Vacío = pone «pregúntame el precio»
-const QUEDAN_FUNDADOR = true; // cuando se acaben las 10 plazas de 100 € al año, escribe false
-// Tu WhatsApp no va aquí: la página lo lee de tu hoja (pestaña Ajustes, mi_whatsapp)
-</script>
 <style>
 :root{--fondo:#f3f7ee;--tinta:#32173a;--hoja:#236b45;--limon:#ffd83d;--tomate:#e4512f;--teja:#c23c1c;--menta:#d5efd9}
 *{box-sizing:border-box}
@@ -84,8 +78,8 @@ h1 em{display:block;font-style:normal;color:var(--limon)}
 .n ul li:before{color:var(--limon)}
 .precios{display:grid;gap:8px;margin:20px 0}
 .precios p{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:18px;background:var(--menta);line-height:1.25}
-.precios b{flex:none;width:104px;font-size:2.3rem;line-height:1;color:var(--teja);white-space:nowrap}
-.precios strong{display:block}
+.precios b{flex:none;width:108px;font-size:2rem;line-height:1;color:var(--teja);white-space:nowrap}
+.precios strong{display:block}.precios small{font-size:.95rem}.precios p{color:var(--tinta)}.plan:not(.n) .preg,.plan:not(.n) .preg span{color:var(--tinta)}
 .precios .fun{background:var(--limon)}.fun b{color:var(--tinta)}
 .preg{margin:20px 0;font-size:1.7rem;line-height:1.1;font-weight:800;color:var(--limon)}
 .preg span{display:block;font-size:1rem;font-weight:400;line-height:1.4;color:#fff;margin-top:6px}
@@ -185,11 +179,12 @@ details p{padding:0 40px 18px 0;max-width:40em}
       <h3>Organización</h3>
       <p class="para">Para dejar de pensar qué se come cada día. No es una dieta.</p>
       <ul><li>Un menú semanal para toda la casa</li><li>Con los platos que ya cocinas</li><li>Lista de la compra con cantidades</li><li>Cambias un plato y la compra se ajusta</li><li>Aprovecha lo que tienes en la nevera</li></ul>
-      <div class="precios">
-        <p><b>20 €</b><span><strong>al mes</strong>Mes a mes</span></p>
-        <p><b>50 €</b><span><strong>al trimestre</strong>Sale a 16,67 € al mes</span></p>
-        <p class="fun" id="fundador"><b>100 €</b><span><strong>al año</strong>Sale a 8,33 € al mes. Solo las 10 primeras plazas</span></p>
+      <div class="precios" data-plan="Organizacion">
+        <small>Lo que ahorras frente a pagar mes a mes</small>
+        <p data-cada="Trimestral"><b>−17 %</b><span><strong>si pagas por trimestre</strong>Cada 3 meses</span></p>
+        <p class="fun" data-cada="Anual"><b>−58 %</b><span><strong>si pagas por año</strong>Una vez al año. Solo las 10 primeras plazas</span></p>
       </div>
+      <p class="preg">¿Quieres saber el precio?<span>Lo ves en el último paso del alta, antes de enviar nada.</span></p>
       <span class="hueco"></span>
       <a class="boton oscuro" href="./?alta=organizacion">Quiero Organización</a>
       <a class="boton linea" href="./?demo">Ver ejemplo</a>
@@ -198,7 +193,11 @@ details p{padding:0 40px 18px 0;max-width:40em}
       <h3>Nutrición</h3>
       <p class="para">Para quien tiene un objetivo: perder grasa, ganar músculo o mantenerse.</p>
       <ul><li>Todo lo de Organización</li><li>Calorías y macros calculados para ti</li><li>Cantidades exactas en cada plato</li><li>Diario de comidas, agua, sueño y energía</li><li>Gráfica con tu progreso</li><li>Hasta 3 personas con la misma dieta</li></ul>
-      <div class="precios" id="pn" hidden><p><b></b><span><strong>al mes</strong>5 € menos por cada amigo que traigas</span></p></div>
+      <div class="precios" data-plan="Nutricion">
+        <small>Lo que ahorras frente a pagar mes a mes</small>
+        <p data-cada="Trimestral"><b>−14 %</b><span><strong>si pagas por trimestre</strong>Cada 3 meses</span></p>
+        <p class="fun" data-cada="Anual"><b>−29 %</b><span><strong>si pagas por año</strong>Una vez al año</span></p>
+      </div>
       <p class="preg" id="pq">¿Quieres saber el precio?<span>Cuéntame tu objetivo y te lo digo por mensaje.</span></p>
       <span class="hueco"></span>
       <a class="boton" id="bn" href="./?alta=nutricion">Quiero Nutrición</a>
@@ -251,17 +250,30 @@ details p{padding:0 40px 18px 0;max-width:40em}
 
 <script src="config.js"></script>
 <script>
+// Se cambian en config.js, que no se reemplaza al actualizar. PRECIO_NUTRICION ya no se enseña: si está relleno, el botón de Nutrición lleva al alta en vez de a preguntarte
+const INSTAGRAM = String(window.MI_INSTAGRAM || ''), PRECIO_NUTRICION = String(window.PRECIO_NUTRICION || ''), QUEDAN_FUNDADOR = window.QUEDAN_FUNDADOR !== false;
 (() => {
   const $ = id => document.getElementById(id);
   const poner = (id, url) => { $(id).href = url; $(id).hidden = false; };
   // La barra de abajo sale cuando el botón de arriba ya no se ve
   if (window.IntersectionObserver) new IntersectionObserver(e => $('barra').classList.toggle('fuera', e[0].isIntersecting)).observe(document.querySelector('.ctas'));
-  $('fundador').hidden = !QUEDAN_FUNDADOR;
-  if (PRECIO_NUTRICION) { $('pn').hidden = false; $('pn').querySelector('b').textContent = PRECIO_NUTRICION; $('pq').hidden = true; }
+  const ahorro = (plan, cada, pct, plazas, agotada) => {
+    const p = document.querySelector(`[data-plan=${plan}] [data-cada=${cada}]`);
+    p.hidden = agotada || pct <= 0;
+    p.querySelector('b').textContent = '−' + pct + ' %';
+    if (cada === 'Anual') p.querySelector('span').lastChild.textContent = 'Una vez al año' + (plazas ? '. Solo las ' + plazas + ' primeras plazas' : '');
+  };
+  if (!QUEDAN_FUNDADOR) ahorro('Organizacion', 'Anual', 33); // mientras responde la hoja
+  if (PRECIO_NUTRICION) $('pq').hidden = true;
   const preguntar = url => { if (PRECIO_NUTRICION) return; $('bn').href = url; $('bn').target = '_blank'; $('bn').rel = 'noopener'; $('bn').textContent = 'Preguntar por Nutrición'; };
   if (INSTAGRAM) { const u = 'https://ig.me/m/' + encodeURIComponent(INSTAGRAM.replace('@', '').trim()); poner('ig', u); preguntar(u); }
   const url = String(window.MI_URL || '').trim();
   if (url) fetch(url).then(r => r.json()).then(r => {
+    // Aquí no sale ningún precio: solo el ahorro de cada plan, calculado con la pestaña Tarifas
+    (r.tarifas || []).forEach(t => {
+      const n = {Trimestral: 3, Anual: 12}[t.cada], mes = r.tarifas.find(x => x.plan === t.plan && x.cada === 'Mensual');
+      if (n && mes) ahorro(t.plan, t.cada, Math.round(100 - 100 * t.precio / (mes.precio * n)), t.plazas, t.agotada);
+    });
     const n = String(r.whatsapp || '').replace(/\D/g, '');
     if (!n) return;
     const wa = t => 'https://wa.me/' + n + '?text=' + encodeURIComponent(t);
