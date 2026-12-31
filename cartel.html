@@ -37,13 +37,13 @@ body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--t);backg
 .pasos li{background:var(--m);color:var(--t);border-radius:7mm;padding:5mm 5mm 5.5mm;font-size:6mm;line-height:1.05}
 .pasos svg{display:block;width:100%;height:19mm;margin-bottom:3mm}
 .pasos small{display:block;font-size:4.1mm;font-weight:400;line-height:1.25;letter-spacing:0;margin-top:1.8mm}
-.serv{left:14mm;top:72mm;height:92mm;width:104mm;display:grid;grid-template-rows:1.15fr 1fr;gap:5mm}
-.serv div{border-radius:7mm;padding:4mm 7mm;font-size:10mm;line-height:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+.serv{left:14mm;top:72mm;height:92mm;width:104mm;display:grid;grid-template-rows:1fr 1fr 21mm;gap:3.6mm}
+.serv div{border-radius:7mm;padding:3mm 7mm;font-size:9mm;line-height:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .serv .o{background:#c23c1c}.serv .n{background:var(--h)}
 .serv span{display:block;font-size:5.2mm;font-weight:400;line-height:1.25;letter-spacing:0;margin-top:2.4mm}
-.serv b{display:inline-block;margin-top:3mm;padding:1.4mm 3.4mm;border-radius:9mm;background:var(--l);color:var(--t);font-size:5.4mm;line-height:1.1}
 .qr{right:14mm;top:72mm;height:92mm;width:73mm;background:#fff;color:var(--t);border-radius:9mm;padding:5mm;text-align:center}
 .qr h2{font-size:7.8mm;line-height:1;margin-bottom:3mm}
+.serv .cod{display:flex;align-items:center;gap:3mm;border-radius:6mm;padding:0 5mm;background:var(--l);color:var(--t)}.serv .cod i{font-style:normal;font-size:8mm;line-height:1}.serv .cod span{margin:0;font-size:3.7mm;letter-spacing:-.01em}.serv .cod b{display:block;font-size:5mm;line-height:1.1}
 #qr{width:100%;aspect-ratio:1;display:grid;place-items:center;font-size:5mm}
 #qr svg{display:block;width:100%;height:100%}
 .pie{left:14mm;right:14mm;bottom:7mm;display:flex;justify-content:space-between;gap:6mm;font-size:4mm;font-weight:400;letter-spacing:0}
@@ -56,7 +56,7 @@ body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--t);backg
   <h1>Tu cartel con el QR</h1>
   <p id="estado" role="status"></p>
   <label id="lurl" hidden>Dirección de tu página info.html<input type="url" id="url" placeholder="https://tuusuario.github.io/turepositorio/info.html"></label>
-  <label><input type="checkbox" id="precio" checked> Mostrar «20 € al mes»</label>
+  <label><input type="checkbox" id="precio" checked> Mostrar «Pregunta aquí por el código de descuento del local». Quítalo si el local no tiene código</label>
   <button id="imprimir" disabled>Imprimir o guardar en PDF</button>
   <p>Papel A4, sin márgenes y con «Gráficos de fondo» activado.</p>
 </div>
@@ -72,8 +72,9 @@ body{font-family:'Bricolage Grotesque',system-ui,sans-serif;color:var(--t);backg
       <li><svg viewBox="0 0 120 60"><path d="M10 8h12l12 34h48" fill="none" stroke="#32173a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 17h68l-10 20H34z" fill="#e4512f"/><circle cx="42" cy="53" r="6" fill="#32173a"/><circle cx="76" cy="53" r="6" fill="#32173a"/><circle cx="98" cy="17" r="14" fill="#236b45"/><path d="M91 17l5 5 9-10" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Compras y cocinas<small>La lista ya está hecha: solo tachas</small></li>
     </ol>
     <div class="serv">
-      <div class="o">Organización<span>Un menú para toda la casa, sin pensar cada día qué hacer.</span><b id="pre">20 € al mes</b></div>
+      <div class="o">Organización<span>Un menú para toda la casa, sin pensar cada día qué hacer.</span></div>
       <div class="n">Nutrición<span>Con calorías, macros y seguimiento para llegar a tu objetivo.</span></div>
+      <p class="cod" id="pre"><i>🎟️</i><span><b>Pregunta aquí por el código de descuento del local</b>No vale en la oferta anual de Organización</span></p>
     </div>
     <div class="qr"><h2>Escanéame y<br>mira un ejemplo</h2><div id="qr">Aquí sale tu QR</div></div>
     <p class="pie"><span>Mario, Técnico Superior en Dietética</span><span id="corta"></span></p>
