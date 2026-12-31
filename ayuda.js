@@ -51,6 +51,6 @@ function abrirAyuda(tema, pregunta) {
   };
   const directa = tema && todo.find(x => x.tema === tema && x.p === pregunta);
   if (tema) { decir('Dime qué necesitas cambiar y lo miro yo.'); return directa ? avisar(tema, pregunta) : avisar(tema); }
-  decir(fuera ? 'Hola. ¿Qué te pasa al entrar?' : `Hola, ${S.d.nombre.split(' ')[0]}. ¿Con qué te ayudo?`);
+  decir(fuera ? 'Hola. ¿Qué te pasa al entrar?' : `Hola, ${pila(S.d.nombre)}. ¿Con qué te ayudo?`);
   inicio();
 }
