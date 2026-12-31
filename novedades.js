@@ -3,6 +3,11 @@
 // Solo lo que el cliente ve o puede usar. NUNCA temas internos: cómo se tratan los datos o las alergias, de dónde salen los valores, etc.
 // Para que una línea salga solo en un plan: {t: 'texto', plan: 'Nutricion'} o {t: 'texto', plan: 'Organizacion'}
 window.NOVEDADES = [
+  {v: '4.0', fecha: '31 de diciembre de 2026',
+    nuevo: ['💶 Al darte de alta, comparas Organización y Nutrición y eliges tu tarifa: mensual, trimestral o anual.', '🎟️ Si tienes un código de amigo o de descuento, ves tu precio al momento. Puedes juntar uno de cada.'], mejor: [], arreglado: []},
+  {v: '3.9.1', fecha: '30 de diciembre de 2026',
+    nuevo: ['📶 La app se abre sin cobertura: en el súper verás tu menú y tu lista de la compra, y lo que taches se guarda al volver la señal.'],
+    mejor: [], arreglado: ['Si dejas la app abierta, al día siguiente te enseña el menú de hoy.', {t: 'El diario también empieza cada día en «Hoy».', plan: 'Nutricion'}]},
   {v: '3.9', fecha: '30 de diciembre de 2026',
     nuevo: ['💊 Mis suplementos: apunta lo que tomas y saldrá en tu menú de cada día, en su momento.', '📖 Guía de cada suplemento: para qué sirve, cómo tomarlo, el máximo al día y cuándo consultar.', '👌 Si una comida lleva algo que no te gusta, ahora la ves y decides: «Sin problema» o «Sustituir».'],
     mejor: ['Cuando tu menú pone «verduras» o «ensalada», ahora te dice cuáles, sin las que no te gustan.', 'La compra también te dice qué verduras lleva cada mezcla.'], arreglado: ['Una parrillada de verduras o una ensalada ya no desaparecen del menú por una verdura que no te gusta.']},
