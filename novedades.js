@@ -3,8 +3,8 @@
 // Solo lo que el cliente ve o puede usar. NUNCA temas internos: cómo se tratan los datos o las alergias, de dónde salen los valores, etc.
 // Para que una línea salga solo en un plan: {t: 'texto', plan: 'Nutricion'} o {t: 'texto', plan: 'Organizacion'}
 window.NOVEDADES = [
-  {v: '4.1', fecha: '31 de diciembre de 2026',
-    nuevo: ['💚 Alimentos preferidos, en Observaciones: apunta los que más te gustan y los tendré en cuenta en tus menús.', '✅ Antes de pedir tu menú, ves un resumen de tu despensa y tus observaciones. Lo confirmas o añades lo que falte.', '🛒 Puedes marcar varios supermercados habituales.'], mejor: ['Al sustituir una comida, también cuentan tus alimentos preferidos.'], arreglado: []},
+  {v: '4.2', fecha: '31 de diciembre de 2026',
+    nuevo: ['💚 Alimentos preferidos, en Observaciones: apunta los que más te gustan y los tendré en cuenta en tus menús.', '✅ Antes de pedir tu menú, ves un resumen de tu despensa y tus observaciones. Lo confirmas o añades lo que falte.', '🛒 Puedes marcar varios supermercados habituales.'], mejor: ['Al sustituir una comida, también cuentan tus alimentos preferidos.'], arreglado: ['📶 La app se abre también mientras la estoy actualizando.']},
   {v: '4.0', fecha: '31 de diciembre de 2026',
     nuevo: ['💶 Al darte de alta, comparas Organización y Nutrición y eliges tu tarifa: mensual, trimestral o anual.', '🎟️ Si tienes un código de amigo o de descuento, ves tu precio al momento. Puedes juntar uno de cada.'], mejor: [], arreglado: []},
   {v: '3.9.1', fecha: '30 de diciembre de 2026',
