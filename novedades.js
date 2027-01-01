@@ -3,6 +3,8 @@
 // Solo lo que el cliente ve o puede usar. NUNCA temas internos: cómo se tratan los datos o las alergias, de dónde salen los valores, etc.
 // Para que una línea salga solo en un plan: {t: 'texto', plan: 'Nutricion'} o {t: 'texto', plan: 'Organizacion'}
 window.NOVEDADES = [
+  {v: '4.6', fecha: '31 de diciembre de 2026',
+    nuevo: [], mejor: [{t: '🎯 He afinado los objetivos de proteínas e hidratos de cada día. Puede que veas números distintos.', plan: 'Nutricion'}, '🥗 Tus próximos menús están más ajustados a ti.'], arreglado: []},
   {v: '4.5', fecha: '31 de diciembre de 2026',
     nuevo: [{t: '⚖️ Pestaña «Peso»: apunta el peso de cada persona de la casa y mira cómo cambia. Puedes activar un recordatorio en ⚙️.', plan: 'Organizacion'}, '💡 «Ideas y errores», en ⚙️: cuéntame qué mejorarías o qué falla y mira ahí mismo si está en marcha.', {t: '📈 En Progreso puedes ver tu último mes, además de los últimos 7 días.', plan: 'Nutricion'}],
     mejor: [{t: 'Tus menús tienen más en cuenta cómo te ha ido el último mes, no solo la última semana.', plan: 'Nutricion'}, {t: 'Tus menús tienen más en cuenta lo que has cambiado y contado en el último mes.', plan: 'Organizacion'}, {t: '🎯 En el menú se ve el objetivo de cada persona, y al guardar un registro te digo de quién es.', plan: 'Nutricion'}, '🔑 Si te equivocas muchas veces con el PIN, el acceso vuelve solo a las 24 horas. Si tienes prisa, escríbeme y te doy uno nuevo.'], arreglado: []},
