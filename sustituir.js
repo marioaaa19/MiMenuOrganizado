@@ -69,7 +69,7 @@ const SUST = (function () {
     // Si en «lo que no come» habla de alergias, todo ese texto se trata como alergia: no se puede dar por bueno con un botón
     const HABLA = /alergi|intoleran|celiac|celiaq|anafila/, limpioG = pl(d.no_comen).replace(/\b(sin|no (tengo|tenemos|hay)|ningun[ao]?s?) (alergi\w*|intoleranci\w*)( (ni|o|y) (alergi\w*|intoleranci\w*))?/g, ' '), conAlergia = HABLA.test(limpioG), dichas = conAlergia ? String(d.no_comen).split(/[,;.\n]/).filter(t => HABLA.test(pl(t))).reduce((l, t) => l.concat(trozos(t)), []) : [];
     trozos(d.no_comen).forEach(v => { const n = raros.length; mirar(v, conAlergia); if (conAlergia && !dichas.includes(v)) rarosG.push.apply(rarosG, raros.splice(n)); });
-    d.personas.forEach(p => { if (!/alerg|intoleran|celiac/.test(pl(p.salud))) return; const v = ('salud: ' + pl(p.salud)).slice(0, 60).trim(); if (vetos.some(y => pl(y.termino) === v)) mirar(v, true); else raros.push(v); });
+    d.personas.forEach(p => { const s = /gluten|celia[cq]/.test(pl(p.alergias)) ? pl(p.salud).replace(/(enfermedad )?celia[cq]\w*/g, ' ') : pl(p.salud); if (!/alerg|intoleran|celia[cq]/.test(s)) return; const v = ('salud: ' + pl(p.salud)).slice(0, 60).trim(); if (vetos.some(y => pl(y.termino) === v)) mirar(v, true); else raros.push(v); });
     // Alergias: bloquean todo lo que las lleve, y también lo variado, porque no se sabe qué trae
     const porAlergia = x => {
       const e = x.cont.find(y => etiq[y] && etiq[y].alergia);
