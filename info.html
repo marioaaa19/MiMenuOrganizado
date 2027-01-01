@@ -222,7 +222,7 @@ details p{padding:0 40px 18px 0;max-width:40em}
 <section class="quien"><div class="ancho" id="yo">
   <!-- Si subes una foto tuya con el nombre mario.jpg, sale aquí sola -->
   <img src="mario.jpg" alt="Mario" onload="yo.classList.add('confoto')" onerror="this.remove()">
-  <div><h2>Soy Mario</h2><p>Soy Técnico Superior en Dietética y Técnico Superior en Actividades Físicas y reviso cada menú antes de que te llegue.</p><p>Si algo no te encaja, me escribes y te respondo yo.</p></div>
+  <div><h2>Soy Mario</h2><p>Soy Técnico Superior en Dietética y reviso cada menú antes de que te llegue.</p><p>Si algo no te encaja, me escribes y te respondo yo.</p></div>
 </div></section>
 
 <section class="faq" id="preguntas"><div class="ancho">
@@ -240,6 +240,7 @@ details p{padding:0 40px 18px 0;max-width:40em}
   <h3>Empezar y pagar</h3>
   <details><summary>¿Cómo empiezo?</summary><p>Toca «Quiero empezar» y rellena el alta. Reviso tus datos y te mando tu usuario y tu PIN por WhatsApp.</p></details>
   <details><summary>¿Darme de alta me obliga a pagar?</summary><p>No. En esta web no se paga nada ni se piden datos bancarios. Te explico la forma de pago cuando hablemos.</p></details>
+  <details><summary>¿Cuándo empieza a contar mi plan?</summary><p>El primer día de tu primer menú. No cuenta el día en que te apuntas ni el tiempo que tardo en prepararlo.</p></details>
   <details><summary>¿Tengo permanencia?</summary><p>No. La tarifa mensual va mes a mes. Si no renuevas, el acceso termina con tu último menú.</p></details>
   <details><summary>¿Puedo pasar de Organización a Nutrición?</summary><p>Sí, cuando quieras. Conservas tu usuario y solo te pediré algún dato más.</p></details>
   <h3>La app</h3>
@@ -280,6 +281,14 @@ details p{padding:0 40px 18px 0;max-width:40em}
 const INSTAGRAM = String(window.MI_INSTAGRAM || ''), PRECIO_NUTRICION = String(window.PRECIO_NUTRICION || ''), QUEDAN_FUNDADOR = window.QUEDAN_FUNDADOR !== false;
 (() => {
   const $ = id => document.getElementById(id);
+  // Si llega con el código de un amigo, se pasa al alta para que salga ya escrito
+  const codigo = (new URLSearchParams(location.search).get('codigo') || '').trim().slice(0, 30);
+  if (codigo) {
+    document.querySelectorAll('a[href^="index.html?alta"]').forEach(a => { a.href = a.getAttribute('href') + '&codigo=' + encodeURIComponent(codigo); });
+    const p = document.createElement('p'), b = document.createElement('b');
+    b.textContent = codigo; p.append('🎁 Tienes un código de amigo: ', b, '. Saldrá ya puesto al darte de alta.'); p.style.margin = '14px 0 24px';
+    document.querySelector('.ctas').after(p);
+  }
   const poner = (id, url) => { $(id).href = url; $(id).hidden = false; };
   // La barra de abajo sale cuando el botón de arriba ya no se ve
   if (window.IntersectionObserver) new IntersectionObserver(e => $('barra').classList.toggle('fuera', e[0].isIntersecting)).observe(document.querySelector('.ctas'));
