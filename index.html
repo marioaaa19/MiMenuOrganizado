@@ -11,7 +11,7 @@
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=460">
+<link rel="stylesheet" href="style.css?v=470">
 <script>try { if (JSON.parse(localStorage.getItem('menu_tema')) === 'oscuro') { document.documentElement.dataset.tema = 'oscuro'; document.querySelector('meta[name=theme-color]').content = '#17101b'; } document.documentElement.dataset.tam = JSON.parse(localStorage.getItem('menu_tam')) || 'normal'; } catch { /* claro */ }</script>
 </head>
 <body>
@@ -21,14 +21,15 @@ addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && 
 <p id="toast" role="status"></p>
 <noscript>Activa JavaScript para ver tu menú.</noscript>
 <script src="config.js"></script>
-<script src="gimnasio.js?v=460"></script>
-<script src="crossfit.js?v=460"></script>
-<script src="sustituir.js?v=460"></script>
-<script src="raciones.js?v=460"></script>
-<script src="suplementos.js?v=460"></script>
-<script src="novedades.js?v=460"></script>
-<script src="ayuda.js?v=460"></script>
-<script src="script.js?v=460"></script>
+<script src="gimnasio.js?v=470"></script>
+<script src="crossfit.js?v=470"></script>
+<script src="sustituir.js?v=470"></script>
+<script src="raciones.js?v=470"></script>
+<script src="suplementos.js?v=470"></script>
+<script src="novedades.js?v=470"></script>
+<script src="ayuda.js?v=470"></script>
+<script src="cuestionario.js?v=470"></script>
+<script src="script.js?v=470"></script>
 <script>// Si falta algún archivo, por ejemplo mientras se sube una versión nueva, se dice en vez de dejar la pantalla en blanco
 if (!document.getElementById('app').innerHTML) document.getElementById('app').innerHTML = '<p class="cargando">La app se está actualizando. Prueba otra vez en unos minutos.<br><br><button class="boton" onclick="location.reload()">Volver a probar</button></p>';</script>
 </body>
