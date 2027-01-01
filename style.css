@@ -635,3 +635,4 @@ body:has(.cuest) #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .notis li{display:flex;gap:12px;align-items:center;padding:10px 0;font-weight:800}
 .notis li+li{border-top:1px solid var(--raya)}
 .notis li i{font-style:normal;font-size:1.5rem}
+.amigo{padding-bottom:18px}.amigo p{margin:6px 0 0}.amigo a.boton{color:#fff}.micod{margin:6px 0 0;padding:14px 8px;border:2px dashed currentColor;border-radius:16px;font-weight:800;font-size:1.6rem;line-height:1.2;letter-spacing:.04em;text-align:center;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
