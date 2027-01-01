@@ -60,7 +60,7 @@ function abrirAyuda(tema, pregunta) {
   const responder = x => {
     decir(x.p, true); decir(x.r);
     const l = [];
-    if (!fuera && x.ir) l.push(['Llévame ahí →', () => { if (x.ir === 'ideas' && S.d.ideas) return verIdeas(); v.close(); if (x.ir === 'casa') return miCasa(); if (x.ir === 'suplementos') return haySup() ? irA('suplementos') : irA('menu'); const obs = x.ir === 'observaciones' && nutri(); if (obs || x.ir === 'avisos' || pestanas().some(p => p[0] === x.ir)) irA(obs ? 'despensa' : x.ir, obs ? 'observaciones' : x.ir === 'despensa' ? 'despensa' : undefined); }]);
+    if (!fuera && x.ir) l.push(['Llévame ahí →', () => { if (x.ir === 'ideas' && S.d.ideas) return verIdeas(); v.close(); if (x.ir === 'casa') return miCasa(); if (x.ir === 'cuestionario') return hayCuest() ? cuestionario(true) : irA('menu'); if (x.ir === 'suplementos') return haySup() ? irA('suplementos') : irA('menu'); const obs = x.ir === 'observaciones' && nutri(); if (obs || x.ir === 'avisos' || pestanas().some(p => p[0] === x.ir)) irA(obs ? 'despensa' : x.ir, obs ? 'observaciones' : x.ir === 'despensa' ? 'despensa' : undefined); }]);
     l.push(['✅ Resuelto, gracias', () => { v.close(); toast('¡Genial!', true); }], ['← Otra pregunta', () => { decir('¿Con qué te ayudo?'); inicio(); }, 'suave'], ['✉️ No me sirve', () => { decir('No me sirve', true); avisar(x.tema, x.p); }, 'final']);
     opciones(l);
   };
