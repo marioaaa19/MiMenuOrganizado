@@ -611,3 +611,27 @@ h1+.suelto,.macros+.suelto{border:0}
 .ideas b{display:block;font-size:.95rem}.ideas p{margin:8px 0 0;font-weight:800}
 /* Seis pestañas en Organización: «Observaciones» necesita más sitio que las demás */
 nav:has([data-v=observaciones]):has(:nth-child(6)) button{flex:1 1 auto}
+/* 4.7 · Cuestionario y aviso de notificaciones */
+.cuest{min-height:100dvh;display:flex;flex-direction:column}
+.cuest header{min-height:58px}
+.cuest h1{font-size:1.9rem;line-height:1.15;outline:0}
+.cuest form>p{line-height:1.4}
+.quien{font-weight:800;padding:5px 14px;border-radius:99px;background:var(--menta)}
+.por{display:inline-block;margin:4px 0 0;padding:4px 12px;border-radius:99px;background:var(--menta);font-size:.95rem}
+.granE{margin:5vh 0 0;font-size:4.5rem;line-height:1}
+.ops{display:grid;gap:10px;margin:16px 0}
+.ops button{min-height:56px;padding:12px 18px;border:2px solid transparent;border-radius:18px;background:var(--tarjeta);font-weight:800;font-size:1.08rem;text-align:left;line-height:1.25;overflow-wrap:anywhere}
+.ops [aria-pressed=true]{background:var(--verde);color:#fff}
+.ops [aria-pressed=true]::after{content:' ✓'}
+.ops .mas{background:none;border-color:var(--raya2)}
+.resp small{display:block;font-weight:400;color:var(--suave);font-size:.95rem}
+.cuest .fijo{position:sticky;bottom:0;margin:0 -20px;padding:4px 20px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--fondo) 18px)}
+.cuest [hidden]{display:none}
+body:has(.cuest) #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
+.duda{margin:auto 0 0;padding-top:18px;text-align:center}
+.duda a{color:inherit}
+.notis .granE{margin-top:0}
+.notis ul{margin:12px 0;padding:0 16px;list-style:none;border-radius:20px;background:var(--tarjeta)}
+.notis li{display:flex;gap:12px;align-items:center;padding:10px 0;font-weight:800}
+.notis li+li{border-top:1px solid var(--raya)}
+.notis li i{font-style:normal;font-size:1.5rem}
