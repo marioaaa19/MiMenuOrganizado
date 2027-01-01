@@ -80,7 +80,7 @@ function opciones() {
   const fila = (id, emoji, titulo, texto) => `<button class="opcion" id="${id}"><i>${emoji}</i><span><b>${titulo}</b>${texto}</span><em>›</em></button>`;
   const v = ventana(`<h2>Opciones</h2><p class="rotulo" id="rt">Tamaño</p><div class="tamanos" role="group" aria-labelledby="rt">${TAMANOS.map(([k, n]) => `<button data-tam="${k}" aria-pressed="${k === tam}"><b aria-hidden="true">A</b>${n}</button>`).join('')}</div>
   <p class="rotulo" id="rc">Colores</p><div class="tamanos dosop" role="group" aria-labelledby="rc"><button data-luz="" aria-pressed="${!TEMA}">☀️ Claro</button><button data-luz="1" aria-pressed="${TEMA}">🌙 Oscuro</button></div>
-  ${dentro ? `<div class="filas">${fila('actual', '🔄', 'Actualizar', 'Trae los últimos cambios')}${haySup() ? fila('misup', '💊', 'Mis suplementos', 'Qué tomas y cómo tomarlo') : ''}${fila('campana', '🔔', 'Recordatorios', 'Menú publicado y lo que quieras')}${fila('micasa', sois('👤', '🏠'), miSitio(), 'Datos, alergias y platos')}${hayCuest() ? fila('micuest', '📝', 'Mi cuestionario', 'Cambia tus respuestas de salud') : ''}${fila('onoved', '✨', 'Novedades', 'Qué ha cambiado en la app')}${S.d.ideas ? fila('ideas', '💡', 'Ideas y errores', 'Ayúdame a mejorar la app') : ''}</div>` : ''}`, 'opcs');
+  ${dentro ? `<div class="filas">${fila('actual', '🔄', 'Actualizar', 'Trae los últimos cambios')}${haySup() ? fila('misup', '💊', 'Mis suplementos', 'Qué tomas y cómo tomarlo') : ''}${fila('campana', '🔔', 'Recordatorios', 'Menú publicado y lo que quieras')}${fila('micasa', sois('👤', '🏠'), miSitio(), S.d.amigo ? 'Datos, plan y código de amigo' : 'Datos, alergias y platos')}${hayCuest() ? fila('micuest', '📝', 'Mi cuestionario', 'Cambia tus respuestas de salud') : ''}${fila('onoved', '✨', 'Novedades', 'Qué ha cambiado en la app')}${S.d.ideas ? fila('ideas', '💡', 'Ideas y errores', 'Ayúdame a mejorar la app') : ''}</div>` : ''}`, 'opcs');
   const marca = (s, b) => v.querySelectorAll(s).forEach(x => x.setAttribute('aria-pressed', x === b));
   v.querySelectorAll('[data-tam]').forEach(b => b.onclick = () => { cambiarTamano(b.dataset.tam); marca('[data-tam]', b); });
   v.querySelectorAll('[data-luz]').forEach(b => b.onclick = () => { if (!!b.dataset.luz !== TEMA) cambiarTema(); marca('[data-luz]', b); });
@@ -199,7 +199,7 @@ function selectorPersona() {
 function activarPersonas(fn) { $$('.personas button').forEach(b => b.onclick = () => { S.persona = b.dataset.p; S.diaE = S.ejer = S.marcaV = null; fn(); }); }
 const deQuien = () => S.d.seguimiento.personas.length > 1 ? yo().nombre || 'Persona ' + S.persona : ''; // con varias personas, para no apuntar en la de otra
 const yo = () => S.d.seguimiento.personas.find(p => p.n === S.persona) || {};
-const sinMenu = () => `<div class="vacio"><i>🍳</i><h2>Tu menú está en camino</h2><p>En cuanto lo publique, lo verás aquí.</p></div>`;
+const sinMenu = () => `<div class="vacio"><i>🍳</i><h2>Tu menú está en camino</h2><p>En cuanto lo publique, lo verás aquí.</p>${S.d.plan?.espera ? '<p>Tu plan no empieza a contar hasta entonces.</p>' : ''}</div>`;
 
 // ---------- Menú: el día en grande y la semana en miniatura ----------
 function verMenu() {
@@ -656,6 +656,31 @@ function dibujarLinea(caja, datos, uni) { // una sola serie por gráfica; al toc
 }
 
 // ---------- Mi casa ----------
+const fechaLarga = iso => { const f = fechaDe(iso, 0); return `${f.getUTCDate()} de ${MESES[f.getUTCMonth()]} de ${f.getUTCFullYear()}`; };
+function miPlan() { // desde cuándo cuenta. Sin precios: solo salen en el alta
+  const p = S.d.plan;
+  if (!p || !p.espera && !p.desde && !p.renueva) return '';
+  return `<section class="grupo ficha"><h2>📆 ${sois('Tu plan', 'Vuestro plan')}</h2><p><b>${PLANES[S.d.tipo][1]}${p.cada ? ', ' + p.cada.toLowerCase() : ''}</b></p><p>${p.espera ? 'Empieza a contar el primer día de tu primer menú.' : [p.desde && `${p.desde > hoyISO() ? 'Empieza' : 'Empezó'} el ${fechaLarga(p.desde)}.`, p.renueva && `Se renueva el ${fechaLarga(p.renueva)}.`].filter(Boolean).join('<br>')}</p></section>`;
+}
+function miAmigo() {
+  const a = S.d.amigo;
+  if (!a) return '';
+  const g = Number(a.guardados) || 0;
+  return `<section class="grupo amigo" id="amigo"><h2>🎁 Invita a un amigo</h2><p>Tu amigo paga menos al empezar y tú te guardas un descuento para tu próximo pago.${CONFIG.tarifas?.some(t => t.plazas && !t.codigo) ? ' No vale para el anual de oferta.' : ''}</p>
+  ${a.codigo ? `<p class="rotulo">Tu código de amigo</p><p class="micod">${esc(a.codigo)}</p><div class="dos"><button class="boton claro" id="copiac">Copiar</button><a class="boton verde" id="enviac" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invitacion(a.codigo))}">Enviar</a></div>`
+    : a.parado ? '<p>Tu código no está activo ahora mismo. Escríbeme y lo miramos.</p>' : '<button class="boton" id="creac">Crear mi código de amigo</button>'}
+  ${g ? `<p class="logro">🎉 ${g > 1 ? `Tienes ${g} descuentos guardados` : 'Tienes 1 descuento guardado'}</p>` : ''}</section>`;
+}
+const invitacion = c => `Te invito a ${CONFIG.nombre}: cada semana, tu menú y tu lista de la compra hechos. Con mi código ${c} pagas menos al empezar. Míralo aquí:\n${new URL('info.html', location.href.split(/[?#]/)[0]).href}?codigo=${encodeURIComponent(c)}`;
+function activarAmigo() {
+  if ($('#creac')) $('#creac').onclick = e => conBoton(e.target, async () => {
+    recibir(await pedir({a: 'miCodigo'}));
+    if ($('#amigo')) { $('#amigo').outerHTML = miAmigo(); activarAmigo(); }
+  });
+  if ($('#copiac')) $('#copiac').onclick = async () => {
+    try { await navigator.clipboard.writeText(S.d.amigo.codigo); toast('Código copiado.', true); } catch { getSelection().selectAllChildren($('.micod')); toast('Mantén pulsado el código para copiarlo.'); }
+  };
+}
 function miCasa() {
   if (!$('#vista')) return; // está saliendo el cuestionario
   const c = S.d.casa;
@@ -666,9 +691,11 @@ function miCasa() {
   ${vetosCasa()?.estricto ? resumenVeto(vetosCasa(), vetosCasa().alergias) : ''}
   <p><b>Platos habituales</b> ${esc(c.platos.join(', ') || 'Ninguno todavía')}</p></section>
   <button class="boton" id="editar">Cambiar estos datos</button>
+  ${miPlan()}${miAmigo()}
   ${CONFIG.whatsapp ? `<a class="boton claro" href="https://wa.me/${esc(CONFIG.whatsapp)}" target="_blank" rel="noopener">Escribirme por WhatsApp</a>` : ''}
   <button class="boton claro" id="noved">✨ Novedades de la app</button>
   <button class="boton claro" id="salir">Cerrar sesión</button>`;
+  activarAmigo();
   $('#noved').onclick = () => verNovedades(true);
   $('#editar').onclick = () => asistente(c);
   $('#salir').onclick = e => conBoton(e.target, async () => {
@@ -692,6 +719,7 @@ async function asistente(previa, empieza = 0) {
   const borr = previa ? null : altaGuardada.leer(), pedido = {nutricion: 'Nutricion', organizacion: 'Organizacion'}[plano(Q.get('alta') || '')];
   const c = previa ? structuredClone(previa) : borr ? borr.c : {nombre: '', whatsapp: '', supermercado: '', no_comen: '', personas: [{}, {}], platos: [], email: ''};
   let tarifa = borr?.tarifa || '', cod = borr?.cod || null; // cod: los códigos ya comprobados, con sus precios
+  let traido = cod ? '' : (Q.get('codigo') || '').trim().slice(0, 30); // el código que venía en el enlace de un amigo: sale ya escrito
   let paso = borr ? borr.paso : empieza, plan = previa ? S.d.tipo : pedido && pedido !== borr?.pedido ? pedido : borr?.plan || '';
   if (!previa && plan === 'Nutricion') c.personas = borr ? c.personas.slice(0, 3) : [{}];
   if (previa) c.personas.forEach(p => p.pesoAntes = p.peso);
@@ -734,15 +762,15 @@ async function asistente(previa, empieza = 0) {
         return `<button type="button" class="tarifa" data-pl="${pl}" data-ca="${ca}" aria-pressed="${si}" ${t.agotada ? 'disabled' : ''}><span>${ca}</span><b>${p < t.precio ? `<s>${euros(t.precio)}</s> ` : ''}${euros(p)}</b><small>${n > 1 ? `Sale a ${euros(Math.round(p / n * 100) / 100)} al mes` : dura}</small>${t.agotada ? '<em>Plazas agotadas</em>' : ahorro > 0 ? `<em>Ahorras ${euros(ahorro)}</em>` : ''}${t.plazas && !t.agotada ? `<small>Precio de las ${t.plazas} primeras plazas${conCodigos ? '. No admite códigos' : ''}</small>` : ''}</button>`; }).join('')}</section>`; };
     const t = elegida(), conCod = [...new Set(tarifas().filter(x => x.codigo).map(x => PLANES[x.plan][1]))].join(' y ');
     return `<details class="tarifas" open><summary><span>Planes y precios</span><b id="resumen">${t ? `${PLANES[plan][1]}, ${tarifa.toLowerCase()}: ${euros(precio(t))}` : 'Toca el precio que quieras'}</b></summary><div class="compara">${columna('Organizacion')}${columna('Nutricion')}</div></details>
-      ${conCod ? `${cod ? `<ul class="codigos">${cod.codigos.map((x, i) => `<li><span>✓ <b>${esc(x.c)}</b> ${x.amigo ? 'código de amigo' : 'código de descuento'}</span><button type="button" data-sin="${i}" aria-label="Quitar ${esc(x.c)}">✕</button></li>`).join('')}</ul>` : ''}${cod?.codigos.length > 1 ? '' : `<div class="dos anade"><label>${!cod ? 'Código de amigo o descuento' : cod.codigos[0].amigo ? 'Suma uno de descuento' : 'Suma uno de amigo'}<input id="cod" maxlength="30" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></label><button type="button" class="boton" id="aplica">Aplicar</button></div>`}<p class="codigo">${cod ? t && !t.codigo ? '<b>En esta tarifa no se aplica ningún código.</b> No lo gastas: guárdalo para otro pago.' : `Aplicado a ${conCod}, para este pago.` : `Baja el precio de ${conCod}. Puedes juntar uno de amigo y uno de descuento, y cada uno vale una vez.`}</p>` : ''}
-      ${faltaNutri() ? '<p class="nota"><b>Para Nutrición me faltan unos datos</b>Te los pido ahora y luego vuelves aquí.</p>' : '<p>Aquí no se paga nada. Te explico la forma de pago por WhatsApp.</p>'}`;
+      ${conCod ? `${cod ? `<ul class="codigos">${cod.codigos.map((x, i) => `<li><span>✓ <b>${esc(x.c)}</b> ${x.amigo ? 'código de amigo' : 'código de descuento'}</span><button type="button" data-sin="${i}" aria-label="Quitar ${esc(x.c)}">✕</button></li>`).join('')}</ul>` : ''}${cod?.codigos.length > 1 ? '' : `<div class="dos anade"><label>${!cod ? 'Código de amigo o descuento' : cod.codigos[0].amigo ? 'Suma uno de descuento' : 'Suma uno de amigo'}<input id="cod" value="${cod ? '' : esc(traido)}" maxlength="30" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></label><button type="button" class="boton" id="aplica">Aplicar</button></div>`}<p class="codigo">${cod ? t && !t.codigo ? '<b>En esta tarifa no se aplica ningún código.</b> No lo gastas: guárdalo para otro pago.' : `Aplicado a ${conCod}, para este pago.` : `Baja el precio de ${conCod}. Puedes juntar uno de amigo y uno de descuento, y cada uno vale una vez.`}</p>` : ''}
+      ${faltaNutri() ? '<p class="nota"><b>Para Nutrición me faltan unos datos</b>Te los pido ahora y luego vuelves aquí.</p>' : '<p>Aquí no se paga nada. Te explico la forma de pago por WhatsApp.</p><p>Tu plan empieza a contar el primer día de tu primer menú.</p>'}`;
   }]);
   const suyos = () => cod ? cod.codigos.map(x => x.c) : [];
   const probar = async lista => { if (!lista.length) { cod = null; return; } const r = await pedir({a: 'codigo', codigos: lista, whatsapp: c.whatsapp}); cod = {codigos: r.codigos, precios: r.precios}; };
   const comprobar = async () => {
     const v = $('#cod').value.trim();
     if (!v) throw new Error('Escribe el código primero.');
-    await probar([...suyos(), v]);
+    await probar([...suyos(), v]); traido = '';
     if (paso === 4 && app.className === 'alta') { dibujar(); apunta(); const t = elegida(); toast(t && !t.codigo ? 'Código válido, pero esta tarifa no admite códigos.' : 'Código aplicado. Mira tu precio.', !t || t.codigo); }
   };
   const recoger = () => {
