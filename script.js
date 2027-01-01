@@ -24,7 +24,7 @@ const plano = v => String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u0
 const guardado = {
   leer(k) { try { return JSON.parse(localStorage.getItem('menu_' + k)); } catch { return null; } },
   poner(k, v) { try { localStorage.setItem('menu_' + k, JSON.stringify(v)); } catch { /* sin espacio */ } },
-  borrar() { try { ['t', 'datos', 'ticks', 'sesion', 'quien'].forEach(k => localStorage.removeItem('menu_' + k)); } catch { /* nada */ } }
+  borrar() { try { ['t', 'datos', 'ticks', 'sesion', 'quien', 'cuest'].forEach(k => localStorage.removeItem('menu_' + k)); } catch { /* nada */ } }
 };
 let avisoT;
 function toast(texto, bien) {
@@ -80,7 +80,7 @@ function opciones() {
   const fila = (id, emoji, titulo, texto) => `<button class="opcion" id="${id}"><i>${emoji}</i><span><b>${titulo}</b>${texto}</span><em>›</em></button>`;
   const v = ventana(`<h2>Opciones</h2><p class="rotulo" id="rt">Tamaño</p><div class="tamanos" role="group" aria-labelledby="rt">${TAMANOS.map(([k, n]) => `<button data-tam="${k}" aria-pressed="${k === tam}"><b aria-hidden="true">A</b>${n}</button>`).join('')}</div>
   <p class="rotulo" id="rc">Colores</p><div class="tamanos dosop" role="group" aria-labelledby="rc"><button data-luz="" aria-pressed="${!TEMA}">☀️ Claro</button><button data-luz="1" aria-pressed="${TEMA}">🌙 Oscuro</button></div>
-  ${dentro ? `<div class="filas">${fila('actual', '🔄', 'Actualizar', 'Trae los últimos cambios')}${haySup() ? fila('misup', '💊', 'Mis suplementos', 'Qué tomas y cómo tomarlo') : ''}${fila('campana', '🔔', 'Recordatorios', 'Menú publicado y lo que quieras')}${fila('micasa', sois('👤', '🏠'), miSitio(), 'Datos, alergias y platos')}${fila('onoved', '✨', 'Novedades', 'Qué ha cambiado en la app')}${S.d.ideas ? fila('ideas', '💡', 'Ideas y errores', 'Ayúdame a mejorar la app') : ''}</div>` : ''}`, 'opcs');
+  ${dentro ? `<div class="filas">${fila('actual', '🔄', 'Actualizar', 'Trae los últimos cambios')}${haySup() ? fila('misup', '💊', 'Mis suplementos', 'Qué tomas y cómo tomarlo') : ''}${fila('campana', '🔔', 'Recordatorios', 'Menú publicado y lo que quieras')}${fila('micasa', sois('👤', '🏠'), miSitio(), 'Datos, alergias y platos')}${hayCuest() ? fila('micuest', '📝', 'Mi cuestionario', 'Cambia tus respuestas de salud') : ''}${fila('onoved', '✨', 'Novedades', 'Qué ha cambiado en la app')}${S.d.ideas ? fila('ideas', '💡', 'Ideas y errores', 'Ayúdame a mejorar la app') : ''}</div>` : ''}`, 'opcs');
   const marca = (s, b) => v.querySelectorAll(s).forEach(x => x.setAttribute('aria-pressed', x === b));
   v.querySelectorAll('[data-tam]').forEach(b => b.onclick = () => { cambiarTamano(b.dataset.tam); marca('[data-tam]', b); });
   v.querySelectorAll('[data-luz]').forEach(b => b.onclick = () => { if (!!b.dataset.luz !== TEMA) cambiarTema(); marca('[data-luz]', b); });
@@ -90,7 +90,7 @@ function opciones() {
     if (!v.open || !S.d) return;
     irAHoy(); v.close(); pintar(); scrollTo(0, 0); toast('Todo al día.', true);
   }));
-  al('#misup', () => { v.close(); irA('suplementos'); }); al('#campana', () => { v.close(); irA('avisos'); }); al('#micasa', () => { v.close(); miCasa(); }); al('#onoved', () => verNovedades(true)); al('#ideas', () => verIdeas());
+  al('#misup', () => { v.close(); irA('suplementos'); }); al('#campana', () => { v.close(); irA('avisos'); }); al('#micasa', () => { v.close(); miCasa(); }); al('#micuest', () => { v.close(); cuestionario(true); }); al('#onoved', () => verNovedades(true)); al('#ideas', () => verIdeas());
 }
 
 // ---------- Estado ----------
@@ -115,7 +115,7 @@ function irAHoy() {
   // Si viene del aviso «Ya tienes tu menú», se abre el último publicado
   if (S.ultimo && S.d.semanas.length && S.d.semanas.at(-1).lunes > hoy) { S.semana = S.d.semanas.length - 1; S.dia = 0; }
 }
-function salir(motivo) { cerrarVentana(); S.idea = null; S.rango = 7; S.novedades = false; S.quien = null; S.reparto = false; S.abierta = null; S.entreno = null; S.ses = undefined; S.subE = S.diaE = S.ejer = S.cross = S.marcaV = null; S.marcaF = false; S.peso = false; S.t = null; S.d = null; S.platos = null; S.ticks = {}; S.hist = null; S.borr = {}; S.persona = '1'; guardado.borrar(); entrada(typeof motivo === 'string' ? motivo : ''); }
+function salir(motivo) { cerrarVentana(); S.idea = null; S.saltado = false; S.rango = 7; S.novedades = false; S.quien = null; S.reparto = false; S.abierta = null; S.entreno = null; S.ses = undefined; S.subE = S.diaE = S.ejer = S.cross = S.marcaV = null; S.marcaF = false; S.peso = false; S.t = null; S.d = null; S.platos = null; S.ticks = {}; S.hist = null; S.borr = {}; S.persona = '1'; guardado.borrar(); entrada(typeof motivo === 'string' ? motivo : ''); }
 
 // Si la app se queda abierta y cambia el día, vuelve a hoy. No interrumpe si estás leyendo, escribiendo o en otra pantalla
 function diarioSinGuardar() {
@@ -156,7 +156,7 @@ function entrada(motivo) {
     conBoton(f.querySelector('button'), async () => {
       const r = await pedir({a: 'entrar', usuario: f.usuario.value, pin: f.pin.value});
       S.t = r.t; guardado.poner('t', r.t); guardado.poner('usuario', f.usuario.value.trim()); olvidarMovilAjeno(); navigator.storage?.persist?.(); delete r.t;
-      recibir(r); irAHoy(); S.vista = destino(); pintar(); avisarNovedades();
+      recibir(r); irAHoy(); S.vista = destino(); pintar(); alEntrar();
     });
   };
   $('#nuevo').onclick = () => asistente(null);
@@ -168,6 +168,7 @@ const pestanas = () => nutri() ? PESTANAS_NUTRI : PESTANAS;
 function destino() { const v = S.ir; S.ir = null; if (v === 'publicado') { S.ultimo = true; irAHoy(); return 'menu'; } return pestanas().some(p => p[0] === v) ? v : 'menu'; } // la pantalla que pide un recordatorio
 function irA(v, sub) { S.abierta = null; if (v !== S.vista) { S.diaE = S.ejer = S.marcaV = null; S.marcaF = false; } S.vista = v; if (sub) S.sub = sub; S.hist = null; cambiaDia(); pintar(); scrollTo(0, 0); }
 function pintar() {
+  if (faltaCuest()) return cuestionario(); // hasta que no lo acaba, no sigue
   app.className = 'dentro';
   app.innerHTML = `<header><img src="logo.png" alt=""><p>Hola, ${esc(pila(S.d.nombre))}</p><button id="ayudar" aria-label="Ayuda">💬</button>${botonOpciones()}</header>
   <main id="vista"></main>
@@ -656,6 +657,7 @@ function dibujarLinea(caja, datos, uni) { // una sola serie por gráfica; al toc
 
 // ---------- Mi casa ----------
 function miCasa() {
+  if (!$('#vista')) return; // está saliendo el cuestionario
   const c = S.d.casa;
   $$('nav button').forEach(b => b.removeAttribute('aria-current'));
   $('#vista').innerHTML = `<h1 class="tit">${miSitio()}</h1>
@@ -711,7 +713,7 @@ async function asistente(previa, empieza = 0) {
       ${esNutri() ? `<label>Objetivo<select name="objetivo" required><option value="">Elige</option>${[...new Set([...(CONFIG.objetivos || OBJETIVOS), p.objetivo])].filter(Boolean).map(o => `<option ${p.objetivo === o ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
       <label>Actividad<select name="actividad" required><option value="">Elige</option>${Object.keys(ACTIVIDAD).map(o => `<option value="${o}" ${p.actividad === o ? 'selected' : ''}>${o.replace('Actividad ', '').replace(/^./, x => x.toUpperCase())}: ${ACTIVIDAD[o]}</option>`).join('')}</select></label>` : ''}
       <p class="rotulo">Alergias</p><div class="chips">${ALERGIAS.map(a => chip(a, mias.includes(a), 'alergia') + a + '</button>').join('')}</div>
-      <label>Otras alergias<input name="otras" maxlength="100" placeholder="Kiwi, fresas" value="${esc(mias.filter(a => !ALERGIAS.includes(a)).join(', '))}"></label><div class="vetoA" aria-live="polite"></div>${previa ? '' : `<label>Suplementos que ${sois('tomas', 'toma')} (opcional)<input name="suplementos" maxlength="200" placeholder="Creatina, vitamina D" value="${esc(p.suplementos)}"></label>`}${esNutri() ? `<label>¿Algo de salud que deba saber?<input name="salud" maxlength="300" placeholder="Embarazo, lactancia, medicación, una enfermedad" value="${esc(p.salud)}"></label><div class="chips"><button type="button" class="chip alergia ciclo" data-v="" aria-pressed="${p.ciclo === 'Sí'}">Quiero apuntar mi ciclo menstrual</button></div>` : ''}${uno() ? '' : `<button type="button" class="quita" data-q="${i}">✕ Quitar a ${p.nombre ? esc(p.nombre) : 'esta persona'}</button>`}</fieldset>`; }).join('')}${esNutri() && uno() ? '<button type="button" class="boton claro" id="otraP">+ Añadir a otra persona</button>' : ''}`],
+      <label>Otras alergias<input name="otras" maxlength="100" placeholder="Kiwi, fresas" value="${esc(mias.filter(a => !ALERGIAS.includes(a)).join(', '))}"></label><div class="vetoA" aria-live="polite"></div>${previa ? '' : `<label>Suplementos que ${sois('tomas', 'toma')} (opcional)<input name="suplementos" maxlength="200" placeholder="Creatina, vitamina D" value="${esc(p.suplementos)}"></label>`}${esNutri() ? `${previa && hayCuest() ? '' : `<label>¿Algo de salud que deba saber?<input name="salud" maxlength="300" placeholder="Embarazo, lactancia, medicación, una enfermedad" value="${esc(p.salud)}"></label>`}<div class="chips"><button type="button" class="chip alergia ciclo" data-v="" aria-pressed="${p.ciclo === 'Sí'}">Quiero apuntar mi ciclo menstrual</button></div>` : ''}${uno() ? '' : `<button type="button" class="quita" data-q="${i}">✕ Quitar a ${p.nombre ? esc(p.nombre) : 'esta persona'}</button>`}</fieldset>`; }).join('')}${esNutri() && uno() ? '<button type="button" class="boton claro" id="otraP">+ Añadir a otra persona</button>' : ''}`],
     [() => sois('¿Qué sueles comer?', '¿Qué soléis comer?'), () => {
       const comidas = [...new Set(CONFIG.platos.map(p => p.comida))], propios = c.platos.filter(x => !CONFIG.platos.some(p => p.plato === x));
       return `<p>Toca ${sois('tus', 'vuestros')} platos de siempre. <b id="van"></b></p><div class="dos anade"><label>Añade otro<input id="otro" maxlength="60" placeholder="Croquetas de la abuela"></label><button type="button" class="boton" id="mete">Añadir</button></div>
@@ -748,7 +750,7 @@ async function asistente(previa, empieza = 0) {
     if (paso === 0) ['nombre', 'whatsapp', 'email'].forEach(k => c[k] = f[k].value.trim()), c.supermercado = [...new Set([...$$('#supers [aria-pressed=true]').map(b => b.dataset.v), ...susSupers(f.otrosuper.value)])].join(', '), c.web = f.web.value;
     if (paso === 1) c.personas = [...f.querySelectorAll('fieldset')].map(s => {
       const v = n => s.querySelector(`[name=${n}]`)?.value.trim() ?? '', antes = c.personas[s.dataset.i] || {};
-      return {...antes, nombre: uno() ? v('nombre') || pila(c.nombre) : v('nombre'), altura: v('altura'), ...(previa ? {} : {suplementos: v('suplementos')}), ...(esNutri() ? {objetivo: v('objetivo'), actividad: v('actividad'), salud: v('salud'), ciclo: s.querySelector('.ciclo').getAttribute('aria-pressed') === 'true' ? 'Sí' : ''} : {}), edad: v('edad'), peso: v('peso').replace(',', '.'), genero: v('genero'), alergias: [...[...s.querySelectorAll('.alergia:not(.ciclo)[aria-pressed=true]')].map(b => b.dataset.v), v('otras')].filter(Boolean).join(', ')};
+      return {...antes, nombre: uno() ? v('nombre') || pila(c.nombre) : v('nombre'), altura: v('altura'), ...(previa ? {} : {suplementos: v('suplementos')}), ...(esNutri() ? {objetivo: v('objetivo'), actividad: v('actividad'), ...(previa && hayCuest() ? {} : {salud: v('salud')}), ciclo: s.querySelector('.ciclo').getAttribute('aria-pressed') === 'true' ? 'Sí' : ''} : {}), edad: v('edad'), peso: v('peso').replace(',', '.'), genero: v('genero'), alergias: [...[...s.querySelectorAll('.alergia:not(.ciclo)[aria-pressed=true]')].map(b => b.dataset.v), v('otras')].filter(Boolean).join(', ')};
     });
     if (paso === 3) c.no_comen = f.no_comen.value.trim();
   };
@@ -866,7 +868,7 @@ async function refrescar() {
     if (antes !== S.d.semanas.map(s => s.lunes).join() || S.ultimo) irAHoy(); else cambiaDia();
     S.ultimo = false;
     // No se repinta si la persona está escribiendo, leyendo una receta o en otra pantalla
-    if (app.className === 'dentro' && !document.querySelector('dialog[open]') && !S.hist && !$('.lista') && !['diario', 'progreso', 'avisos'].includes(S.vista) && !S.entreno && !(S.vista === 'entrenos' && (S.ses || S.ejer || S.cross || S.marcaF || S.marcaV || $('#cierraS'))) && $('nav [aria-current]') && !$('details[open]') && !$('#vista form :focus') && ![...$$('#nuevo input,#nuevo textarea,#prefe input,#gusto input')].some(x => x.value)) pintar();
+    if (app.className === 'dentro' && !document.querySelector('dialog[open]') && !S.hist && !$('.lista') && !['diario', 'progreso', 'avisos'].includes(S.vista) && !S.entreno && !(S.vista === 'entrenos' && (S.ses || S.ejer || S.cross || S.marcaF || S.marcaV || $('#cierraS'))) && $('nav [aria-current]') && !$('details[open]') && !$('#vista form :focus') && ![...$$('#nuevo input,#nuevo textarea,#prefe input,#gusto input')].some(x => x.value)) { pintar(); alEntrar(); }
   } catch { if (!navigator.onLine && !S.sinRed) { S.sinRed = true; toast('Sin conexión: ves lo último guardado.'); } } finally { setTimeout(() => refrescando = false, 15000); }
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; diaNuevo(true); if (Date.now() - S.cargado > 6e4) refrescar(); });
@@ -879,11 +881,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) retur
   if (!API) { app.innerHTML = '<p class="cargando">Falta poner tu URL en config.js</p>'; return; }
   if (Q.has('alta')) return asistente(null);
   S.d = S.t && guardado.leer('datos');
-  if (S.d && S.d.tipo) { irAHoy(); S.vista = destino(); pintar(); avisarNovedades(); refrescar(); mandarTicks(0); repasarMovil(); return; }
+  if (S.d && S.d.tipo) { irAHoy(); S.vista = destino(); pintar(); alEntrar(); refrescar(); mandarTicks(0); repasarMovil(); return; }
   S.d = null;
   if (S.t) {
     app.innerHTML = '<p class="cargando">Cargando tu menú…</p>';
-    pedir({a: 'datos'}).then(r => { recibir(r); irAHoy(); S.vista = destino(); pintar(); avisarNovedades(); }).catch(e => { if (S.t) app.innerHTML = `<p class="cargando">${esc(e.message)}</p>`; });
+    pedir({a: 'datos'}).then(r => { recibir(r); irAHoy(); S.vista = destino(); pintar(); alEntrar(); }).catch(e => { if (S.t) app.innerHTML = `<p class="cargando">${esc(e.message)}</p>`; });
     return;
   }
   entrada();
