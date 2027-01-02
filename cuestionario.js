@@ -132,11 +132,15 @@ function resumenCuest(C) {
 }
 
 // ---------- Aviso para activar las notificaciones ----------
-function alEntrar() { // primero las novedades y, al cerrarlas, el aviso
+function alEntrar() { // primero el tutorial, si no lo ha visto, o las novedades. Al cerrar, el aviso
   if (!S.d || app.className !== 'dentro') return;
-  avisarNovedades();
+  const tuto = !tutorialVisto();
+  if (tuto) { // las novedades esperan a la próxima vez. A un cliente nuevo no le salen: para él todo es nuevo
+    if (guardado.leer('novedades') === null && window.NOVEDADES?.length) guardado.poner('novedades', window.NOVEDADES[0].v);
+    S.novedades = true; S.aPedir = false; verTutorial();
+  } else avisarNovedades();
   const v = document.querySelector('#ventana');
-  const sigue = () => faltaCuest() ? pintar() : avisarNotis(); // puede haber llegado una pregunta nueva mientras leía
+  const sigue = () => { if (!S.d) return; if (tuto) apuntarTutorial(); if (tuto && S.aPedir) return; faltaCuest() ? pintar() : avisarNotis(); }; // puede haber llegado una pregunta nueva mientras leía
   if (v?.open) v.alCerrar = sigue; else avisarNotis();
 }
 async function avisarNotis() {
