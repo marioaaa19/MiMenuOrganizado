@@ -38,6 +38,36 @@ function verIdeas(hecho) {
   };
   pinta();
 }
+// TUTORIAL. Sale solo la primera vez que entra cada cliente en su móvil. Después está en 💬 y en ⚙️.
+// Para cambiar un texto, edítalo aquí. Cada paso: título, pestaña que se señala y lista de [emoji, título, explicación]
+function pasosTutorial() {
+  const n = nutri(), c = S.d.cierre || {}, varios = S.d.casa.personas.length > 1, plazo = c.abierto && c.limite > ahora() && c.texto;
+  return [
+    {e: '👋', t: 'Así funciona tu app', l: [['☀️', 'Cada día', 'Mira qué toca comer'], n ? ['🌙', 'Cada noche', 'Apunta cómo ha ido'] : ['🛒', 'En el súper', 'Marca lo que compras'], ['🥕', 'Cada semana', 'Pide tu próximo menú']], p: 'Te lo enseño en un minuto.'},
+    {e: '☀️', t: 'Cada día: tu menú', v: 'menu', l: [['👆', 'Toca una comida', n ? 'Ves la receta y tus cantidades' : 'Ves los ingredientes y la receta'], ['🔄', '¿No te encaja?', 'Toca «Sustituir» y elige otra opción'], ['👍', '¿Te ha gustado?', 'Dímelo con 👍 o 👎'], ...(n ? [['🛒', 'En el súper', 'Marca en «Compra» lo que ya tienes']] : [])]},
+    n ? {e: '🌙', t: 'Cada noche: tu diario', v: 'diario', l: [['✓', 'Tus comidas', 'Cuáles has hecho y cuáles no'], ['💧', 'Agua, sueño y energía', 'Y si algo te ha sentado mal'], ['💪', 'Entreno y peso', 'Cuando toque, con los botones de abajo'], ['💾', 'Toca «Guardar el día»', 'Si no, no se guarda']], p: varios ? 'Son 2 minutos. Arriba, elige de quién es el diario.' : 'Son 2 minutos.'}
+      : {e: '🛒', t: 'En el súper: tu lista', v: 'compra', l: [['✅', 'Marca lo que compras', 'Funciona también sin cobertura'], ['🔄', '¿Has cambiado un plato?', 'La lista se ajusta sola'], ['⚖️', 'Peso y entrenos', 'Si quieres, apúntalos en su pestaña']]},
+    {e: '🥕', t: 'Cada semana: pide tu menú', v: n ? 'despensa' : 'despensa observaciones', num: true, l: [['1', 'Despensa', 'Apunta lo que tienes por gastar'], ['2', 'Observaciones', n ? 'Dentro de Despensa: cenas fuera, invitados…' : 'Cenas fuera, invitados, antojos…'], ['3', '«Ya está todo: pedir mi menú»', 'Es el botón verde de abajo'], ['4', 'Repasa y confirma', '¡Y ya me llega!']], p: plazo ? `Esta vez tienes hasta ${esc(c.texto)}.` : 'Hazlo antes de que acabe la cuenta atrás.'},
+    {e: '🎉', t: '¡Ya lo tienes!', l: [['🎓', 'El tutorial se queda guardado', 'Arriba, en 💬 y en ⚙️'], ['💬', '¿Alguna duda?', 'Toca 💬 y busca tu pregunta'], ['🔔', '¿Se te olvida?', 'Pon recordatorios en ⚙️']], fin: true}
+  ];
+}
+function verTutorial(i = 0) {
+  const pasos = pasosTutorial(), x = pasos[i], pide = x.fin && S.d.cierre?.abierto && !S.d.pedido;
+  const v = ventana(`<div class="tcab"><i aria-hidden="true">${x.e}</i><p class="tpun" role="img" aria-label="Paso ${i + 1} de ${pasos.length}">${pasos.map((_, k) => `<span${k === i ? ' class="ya"' : ''}></span>`).join('')}</p></div><h2 tabindex="-1">${x.t}</h2>
+  ${x.v ? `<div class="tnav" aria-hidden="true">${pestanas().map(p => `<span${x.v.split(' ').includes(p[0]) ? ' class="ya"' : ''}><i>${p[1]}</i>${p[2]}</span>`).join('')}</div>` : ''}
+  <ul class="${x.num ? 'tnum' : ''}">${x.l.map(([e, t, d]) => `<li><i aria-hidden="true">${e}</i><span><b>${t}</b>${d}</span></li>`).join('')}</ul>${x.p ? `<p>${x.p}</p>` : ''}
+  <div class="tfijo"><div class="tpie">${i ? '<button class="boton claro" id="tatras">Atrás</button>' : '<button class="boton claro" id="tfin">Saltar</button>'}${x.fin ? `<button class="boton" id="tfin">${S.d.semanas.length ? 'Ver mi menú' : 'Empezar'}</button>` : '<button class="boton" id="tsigue">Siguiente</button>'}</div>${pide ? '<button class="boton verde" id="tpedir">🥕 Pedir mi menú ahora</button>' : ''}</div>`, 'tuto');
+  const al = (id, fn) => { const b = v.querySelector(id); if (b) b.onclick = fn; };
+  al('#tsigue', () => verTutorial(i + 1)); al('#tatras', () => verTutorial(i - 1));
+  al('#tfin', () => { v.close(); if (x.fin) irA('menu'); });
+  al('#tpedir', () => { S.aPedir = true; v.close(); irA('despensa', 'despensa'); });
+  v.querySelector('h2').focus({preventScroll: true});
+  return v;
+}
+// Se recuerda por usuario y plan: si otra persona entra en este móvil, o cambia de plan, también le sale
+const claveTutorial = () => plano(guardado.leer('usuario') || '') + '|' + S.d.tipo;
+const tutorialVisto = () => (guardado.leer('tutorial') || []).includes(claveTutorial());
+function apuntarTutorial() { if (S.d && !tutorialVisto()) guardado.poner('tutorial', [...(guardado.leer('tutorial') || []), claveTutorial()]); }
 function abrirAyuda(tema, pregunta) {
   const fuera = !S.d, todo = (CONFIG.ayuda || []).filter(x => fuera ? /acceso|instal/i.test(x.tema) : !x.plan || x.plan === 'Todos' || x.plan === S.d.tipo).map(x => fuera ? x : {...x, r: x.r.replace(/Mi casa/g, miSitio())});
   const temas = [...new Map(todo.map(x => [x.tema, x.emoji])).entries()];
@@ -51,7 +81,7 @@ function abrirAyuda(tema, pregunta) {
     const caja = v.querySelector('.dentroV'); caja.scrollTo({top: caja.scrollHeight});
   };
   const inicio = () => {
-    opciones([...temas.map(([t, e]) => [`${e} ${t}`, () => { decir(t, true); preguntas(t); }]), ['✉️ No encuentro mi problema', () => { decir('No encuentro mi problema', true); avisar(); }, 'final']]);
+    opciones([...(fuera ? [] : [['🎓 Ver el tutorial', () => verTutorial(), 'final']]), ...temas.map(([t, e]) => [`${e} ${t}`, () => { decir(t, true); preguntas(t); }]), ['✉️ No encuentro mi problema', () => { decir('No encuentro mi problema', true); avisar(); }, 'final']]);
   };
   const preguntas = t => {
     decir('¿Qué te pasa?');
@@ -83,5 +113,5 @@ function abrirAyuda(tema, pregunta) {
   const directa = tema && todo.find(x => x.tema === tema && x.p === pregunta);
   if (tema) { decir('Dime qué necesitas cambiar y lo miro yo.'); return directa ? avisar(tema, pregunta) : avisar(tema); }
   decir(fuera ? 'Hola. ¿Qué te pasa al entrar?' : `Hola, ${pila(S.d.nombre)}. ¿Con qué te ayudo?`);
-  inicio();
+  inicio(); v.querySelector('.dentroV').scrollTop = 0; // al abrir, desde arriba: lo primero es el tutorial
 }
