@@ -103,6 +103,7 @@ function recibir(r) {
   if (r.config) ponerConfig(r.config);
   if (r.semanas) S.cargado = Date.now();
   guardado.poner('datos', S.d);
+  if (!USO.antes) contarUso();
 }
 function ponerConfig({base, ...c}) { if (base) BASE = base; CONFIG = c; guardado.poner('config', c); document.title = c.nombre; }
 function irAHoy() {
@@ -885,6 +886,39 @@ function gracias(elegido) {
   $('#fin').onclick = () => entrada(); scrollTo(0, 0);
 }
 
+// ---------- Entradas y tiempo de uso ----------
+// Se suma en el móvil y se mandan los totales de cada día, así que repetir un envío no cuenta doble y sin cobertura no se pierde
+const USO = {pausa: 18e5, quieto: 18e4, toque: Date.now(), antes: 0, envio: 0, yendo: false};
+['pointerdown', 'keydown', 'scroll', 'touchmove'].forEach(t => addEventListener(t, () => USO.toque = Date.now(), {capture: true, passive: true}));
+function contarUso(saliendo) {
+  const ya = Date.now(), pasado = Math.min(ya - USO.antes, 15000);
+  const sigue = USO.antes > 0; USO.antes = ya;
+  if (!CONFIG.medir || !S.t || !S.d || document.hidden && !saliendo || ya - USO.toque > USO.quieto) { USO.antes = 0; return; }
+  const q = S.t.split('|')[0], dia = hoyISO();
+  let u = guardado.leer('uso');
+  if (!u || u.q !== q) u = {q, m: Array.from(crypto.getRandomValues(new Uint8Array(8)), x => (x % 36).toString(36)).join(''), u: 0, d: {}};
+  const hoy = u.d[dia] = u.d[dia] || {e: 0, s: 0, h: ''}, entra = ya - u.u > USO.pausa || ya < u.u;
+  if (entra) { hoy.e++; setTimeout(mandarUso, 12000, true); }
+  if (sigue) hoy.s += Math.max(0, pasado) / 1000;
+  hoy.h = new Intl.DateTimeFormat('es-ES', {timeZone: 'Europe/Madrid', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(ahora());
+  u.u = ya; u.sin = true;
+  Object.keys(u.d).sort().slice(0, -31).forEach(k => delete u.d[k]);
+  guardado.poner('uso', u);
+}
+async function mandarUso(ahoraMismo) {
+  const u = guardado.leer('uso');
+  if (!CONFIG.medir || !S.t || !u?.sin || u.q !== S.t.split('|')[0] || USO.yendo || !ahoraMismo && Date.now() - USO.envio < 6e4) return;
+  USO.envio = Date.now(); USO.yendo = true;
+  try {
+    const d = Object.fromEntries(Object.entries(u.d).map(([k, x]) => [k, {e: x.e, s: Math.round(x.s), h: x.h}]));
+    const r = await (await fetch(API, {method: 'POST', keepalive: true, body: JSON.stringify({t: S.t, a: 'uso', m: u.m, d})})).json();
+    const v = guardado.leer('uso');
+    if (r.ok && v?.m === u.m) { Object.keys(d).forEach(k => { if (k < hoyISO()) delete v.d[k]; }); if (v.u === u.u) v.sin = false; guardado.poner('uso', v); }
+  } catch { /* se manda la próxima vez */ } finally { USO.yendo = false; }
+}
+setInterval(contarUso, 10000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { contarUso(true); USO.antes = 0; mandarUso(); } else { USO.toque = Date.now(); contarUso(); } });
+
 // ---------- Arranque ----------
 let refrescando = false;
 async function refrescar() {
@@ -909,7 +943,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) retur
   if (!API) { app.innerHTML = '<p class="cargando">Falta poner tu URL en config.js</p>'; return; }
   if (Q.has('alta')) return asistente(null);
   S.d = S.t && guardado.leer('datos');
-  if (S.d && S.d.tipo) { irAHoy(); S.vista = destino(); pintar(); alEntrar(); refrescar(); mandarTicks(0); repasarMovil(); return; }
+  if (S.d && S.d.tipo) { irAHoy(); S.vista = destino(); pintar(); alEntrar(); contarUso(); refrescar(); mandarTicks(0); repasarMovil(); return; }
   S.d = null;
   if (S.t) {
     app.innerHTML = '<p class="cargando">Cargando tu menú…</p>';
