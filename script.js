@@ -80,7 +80,7 @@ function opciones() {
   const fila = (id, emoji, titulo, texto) => `<button class="opcion" id="${id}"><i>${emoji}</i><span><b>${titulo}</b>${texto}</span><em>›</em></button>`;
   const v = ventana(`<h2>Opciones</h2><p class="rotulo" id="rt">Tamaño</p><div class="tamanos" role="group" aria-labelledby="rt">${TAMANOS.map(([k, n]) => `<button data-tam="${k}" aria-pressed="${k === tam}"><b aria-hidden="true">A</b>${n}</button>`).join('')}</div>
   <p class="rotulo" id="rc">Colores</p><div class="tamanos dosop" role="group" aria-labelledby="rc"><button data-luz="" aria-pressed="${!TEMA}">☀️ Claro</button><button data-luz="1" aria-pressed="${TEMA}">🌙 Oscuro</button></div>
-  ${dentro ? `<div class="filas">${fila('actual', '🔄', 'Actualizar', 'Trae los últimos cambios')}${haySup() ? fila('misup', '💊', 'Mis suplementos', 'Qué tomas y cómo tomarlo') : ''}${fila('campana', '🔔', 'Recordatorios', 'Menú publicado y lo que quieras')}${fila('micasa', sois('👤', '🏠'), miSitio(), S.d.amigo ? 'Datos, plan y código de amigo' : 'Datos, alergias y platos')}${hayCuest() ? fila('micuest', '📝', 'Mi cuestionario', 'Cambia tus respuestas de salud') : ''}${fila('onoved', '✨', 'Novedades', 'Qué ha cambiado en la app')}${S.d.ideas ? fila('ideas', '💡', 'Ideas y errores', 'Ayúdame a mejorar la app') : ''}</div>` : ''}`, 'opcs');
+  ${dentro ? `<div class="filas">${fila('actual', '🔄', 'Actualizar', 'Trae los últimos cambios')}${haySup() ? fila('misup', '💊', 'Mis suplementos', 'Qué tomas y cómo tomarlo') : ''}${fila('campana', '🔔', 'Recordatorios', 'Menú publicado y lo que quieras')}${fila('micasa', sois('👤', '🏠'), miSitio(), S.d.amigo ? 'Datos, plan y código de amigo' : 'Datos, alergias y platos')}${hayCuest() ? fila('micuest', '📝', 'Mi cuestionario', 'Cambia tus respuestas de salud') : ''}${fila('otuto', '🎓', 'Tutorial', 'Qué hacer cada día y cómo pedir tu menú')}${fila('onoved', '✨', 'Novedades', 'Qué ha cambiado en la app')}${S.d.ideas ? fila('ideas', '💡', 'Ideas y errores', 'Ayúdame a mejorar la app') : ''}</div>` : ''}`, 'opcs');
   const marca = (s, b) => v.querySelectorAll(s).forEach(x => x.setAttribute('aria-pressed', x === b));
   v.querySelectorAll('[data-tam]').forEach(b => b.onclick = () => { cambiarTamano(b.dataset.tam); marca('[data-tam]', b); });
   v.querySelectorAll('[data-luz]').forEach(b => b.onclick = () => { if (!!b.dataset.luz !== TEMA) cambiarTema(); marca('[data-luz]', b); });
@@ -90,7 +90,7 @@ function opciones() {
     if (!v.open || !S.d) return;
     irAHoy(); v.close(); pintar(); scrollTo(0, 0); toast('Todo al día.', true);
   }));
-  al('#misup', () => { v.close(); irA('suplementos'); }); al('#campana', () => { v.close(); irA('avisos'); }); al('#micasa', () => { v.close(); miCasa(); }); al('#micuest', () => { v.close(); cuestionario(true); }); al('#onoved', () => verNovedades(true)); al('#ideas', () => verIdeas());
+  al('#misup', () => { v.close(); irA('suplementos'); }); al('#campana', () => { v.close(); irA('avisos'); }); al('#micasa', () => { v.close(); miCasa(); }); al('#micuest', () => { v.close(); cuestionario(true); }); al('#otuto', () => verTutorial()); al('#onoved', () => verNovedades(true)); al('#ideas', () => verIdeas());
 }
 
 // ---------- Estado ----------
