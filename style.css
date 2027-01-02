@@ -636,3 +636,18 @@ body:has(.cuest) #toast{bottom:calc(92px + env(safe-area-inset-bottom))}
 .notis li+li{border-top:1px solid var(--raya)}
 .notis li i{font-style:normal;font-size:1.5rem}
 .amigo{padding-bottom:18px}.amigo p{margin:6px 0 0}.amigo a.boton{color:#fff}.micod{margin:6px 0 0;padding:14px 8px;border:2px dashed currentColor;border-radius:16px;font-weight:800;font-size:1.6rem;line-height:1.2;letter-spacing:.04em;text-align:center;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+/* 4.9 · Tutorial */
+.tcab{display:flex;align-items:center;gap:14px;margin:0 52px 8px 0}.tcab i{font-style:normal;font-size:2.8rem;line-height:1}
+.tpun{display:flex;gap:6px;margin:0}.tpun span{width:10px;height:10px;border-radius:9px;background:var(--raya2)}.tpun .ya{width:26px;background:var(--tomate)}
+#ventana.tuto h2{margin-right:0;outline:0}
+.tnav{display:flex;margin:10px 0 0;padding:6px 4px;border-radius:18px;background:var(--tarjeta)}
+.tnav span{flex:1 1 auto;min-width:0;padding:5px 1px;border-radius:12px;font-weight:800;font-size:min(.7rem,2.6vw);text-align:center;opacity:.45}
+.tnav .ya{opacity:1;background:var(--limon);color:var(--oscuro)}.tnav i{display:block;font-style:normal;font-size:1.35rem;line-height:1.25}
+.tuto ul{margin:12px 0;padding:0 16px;list-style:none;border-radius:20px;background:var(--tarjeta)}
+.tuto li{display:flex;gap:14px;align-items:center;padding:11px 0;line-height:1.3}.tuto li+li{border-top:1px solid var(--raya)}
+.tuto li i{flex:none;width:38px;font-style:normal;font-weight:800;font-size:1.6rem;line-height:1;text-align:center}
+.tuto li span{min-width:0}.tuto li b{display:block;font-size:1.1rem}
+.tnum li i{height:38px;border-radius:50%;background:var(--limon);color:var(--oscuro);font-size:1.2rem;line-height:38px}
+.tpie{display:flex;gap:10px}.tpie .boton{margin-top:4px}.tpie .claro{flex:0 1 38%}
+.tfijo{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom));margin:0 -18px calc(-20px - env(safe-area-inset-bottom));padding:6px 18px calc(18px + env(safe-area-inset-bottom));background:var(--fondo)}
+.tuto #tpedir{margin-top:10px}
